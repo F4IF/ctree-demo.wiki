@@ -1,3 +1,4 @@
-To hold data for cTrees in the demo, Firebase will be used.  This is the page for all info related to it.
+Firebase is used to hold data for cTrees in the demo.  This is the page for all info related to it.
 
-[[Structure|Firebase Structure]]
+* [[Setup|Firebase Setup]]
+* [[Structure|Firebase Structure]]
