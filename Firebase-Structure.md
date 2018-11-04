@@ -13,7 +13,7 @@ types: {TypesById},
 segmentTypes: {SegmentTypesById},
 elements: {ElementsById},
 descriptions: {
-  forElements: {
+  forElement: {
     ElementId: {DescriptionConfigsById},
     ...
   }
@@ -25,11 +25,11 @@ segmentVariations: {
   }
 }
 feedback: {
-  forDescriptions: {
+  forDescription: {
     DescriptionConfigId: {FeedbackById},
     ...
   },
-  forSegments: {
+  forSegment: {
     SegmentVariationId: {FeedbackById},
     ...
   },
