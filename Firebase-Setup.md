@@ -1,5 +1,7 @@
 To set up a Firebase backend, either for local development or production, follow these steps:
 
+**WARNING:** Firebase is currently only supported by the [MVP branch](https://github.com/F4IF/ctree-demo/tree/mvp).
+
 ### Create Firebase Database
 Go to [firebase.google.com](https://firebase.google.com/) and sign up for an account if needed.  From your Firebase console click on **Add Project**.  You can use any project name.  Once the project has been created, open the project and click Database under the **Develop** section on the left.  On the Database page scroll down to the **Realtime Database** section and click the button labeled **Create Database**.  If given an option to set the access rules for the database, set it to publicly accessible.
 
