@@ -14,3 +14,7 @@ Some Polymer components, like [app-header-layout](https://github.com/PolymerElem
 # Non-property Variables
 ### (can't find property used in HTML)
 We try to avoid it, but in some cases we may you variables in template HTML code which is not tied to an element property.  These can be used to pass data from one element (ex. `<some-component some-property="{{someVariable}}"></some-component>`) to another element (ex. `<another-component another-property="[[someVariable]]"></another-component>`).
+
+# Update Dependencies When Switching Branches
+### (fix for nothing showing or items missing)
+When switching branches, the dependencies may change.  This means you need to update (bower install) all dependencies again.  You may not need to do this when switching between branches which are relatively similar, but for branches with significant differences (ex. master vs mvp) you'll definitely need to update your dependencies again.
