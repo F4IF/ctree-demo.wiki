@@ -18,3 +18,10 @@ We try to avoid it, but in some cases we may you variables in template HTML code
 # Update Dependencies When Switching Branches
 ### (fix for nothing showing or items missing)
 When switching branches, the dependencies may change.  This means you need to update (bower install) all dependencies again.  You may not need to do this when switching between branches which are relatively similar, but for branches with significant differences (ex. master vs mvp) you'll definitely need to update your dependencies again.
+
+# Resolving Git Push Permission error
+### (unable to push changes from local repo up to remote repository)
+If unable to successfully push changes and receive the message: remote - Permission to F4IF/ctree-demo.git denied to <github username>, then run the following command:
+## git remote set-url origin "https://<github Username>@github.com/F4IF/ctree-demo.git"
+Try pushing new local branch up with:
+## git push --set-upstream origin <branch name>
