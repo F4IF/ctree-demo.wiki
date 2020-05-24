@@ -74,14 +74,14 @@ ListDataKeys
 
 Parameters
 * Required
-  * <ItemDataKey>=<true|false|> // default is true
-  * <ListDataKey>=<String|StringList|SortType|> // default depends on data key
-  * for<ParentDataKey>=<String|StringList|> // required for data tied to a parent, empty looks for data with empty value for parent data
+  * `<ItemDataKey>=<true|false|>` - default is true
+  * `<ListDataKey>=<String|StringList|SortType|>` - default depends on data key
+  * `for<ParentDataKey>=<String|StringList|>` - required for data tied to a parent, empty looks for data with empty value for parent data
 * Optional
-  * pageSize=Integer // only when sort type used, default is 20
-  * offset=String // only for 0 or 1 "for" filter, default is none
-  * <SubDataKey>Count=Integer // subdata always uses default sort, default is 1
-  * postType=<String|StringList> // only for post and query, restricts posts in list to those matching the specified type(s)
+  * `pageSize=Integer` - only when sort type used, default is 20
+  * `offset=String` - only for 0 or 1 "for" filter, default is none
+  * `<SubDataKey>Count=Integer` - subdata always uses default sort, default is 1
+  * `postType=<String|StringList>` - only for post and query, restricts posts in list to those matching the specified type(s)
 
 ### Response
 ```
@@ -118,9 +118,9 @@ Parameters
 
 ### Example
 Request variations (since "*" is the default sort type, it can be excluded, and if the server supports it we could even remove "=")
-* /get?cTreeKey=String&cTreeName=true&postType=*&segmentType=*
-* /get?cTreeKey=String&cTreeName=&postType=&segmentType=
-* /get?cTreeKey=String&cTreeName&postType&segmentType
+* `/get?cTreeKey=String&cTreeName=true&postType=*&segmentType=*`
+* `/get?cTreeKey=String&cTreeName=&postType=&segmentType=`
+* `/get?cTreeKey=String&cTreeName&postType&segmentType`
 
 Response
 ```
