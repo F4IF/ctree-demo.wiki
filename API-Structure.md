@@ -1,0 +1,225 @@
+This is the API structure required for a server to support cTree functionality.
+
+**WARNING:** this is still under design
+
+# Discussion
+* Should the cTree key be part of the path instead of the parameters? (ex. `/get/testTree?...` or `/testTree/get?...` instead of `/get?cTreeKey=testTree&...`)
+* Should there be 1 endpoint for each transaction type (get, put, user-put) or data type (ex. feedback, post, segmentVariation, etc.)?
+  * Fewer endpoints makes server side processing more complicated
+  * More endpoints means larger changes may need to be broken down into multiple requests
+  * More endpoints means client side may need to choose between multiple endpoints for similar requests, based on variations in input data
+  * More endpoints makes documentation simpler to describe
+  * Fewer endpoints reduces need for clients and documentation to keep track of growing list of endpoints
+  * Fewer endpoints allows extending functionality seamlessly on server side if parameter/property keys don't change
+* Should /put-user use parameters instead of (or in addition to) a JSON request body?
+  * It's probably more efficient to use parameters instead of a JSON body
+  * Would this violate standards or conventions since it's a POST type?
+  * Would we need to include more complex (i.e. nested) data for the user?
+  * Could we have some data in parameters and some in JSON, in case some data needed more complexity?
+  * If we support mixing parameters and JSON data, should we do this for /put too?
+* When sending data, should we use PUT instead of POST for cases which aren't expected to add new data, so they're considered idempotent?
+  * Is there any efficiency benefit?
+  * Is there any stability benefit?
+  * This would make client logic more complicated
+  * This probably makes server logic more complicated
+  * This makes it more likely for the server to return an error, if the wrong type is used based on the request
+  * Would it make sense to start with POST and add PUT support in the future for any requests which don't add new data, in addition to continuing POST support?
+* Should we support parameters with no value or empty value, as described below?
+  * Does this violate any standards or conventions (obviously key-value pairs are more common)?
+  * Is this incompatible with some frameworks?
+* Should we support series within strings by using commas, as described below, or repeating the same key?
+  * Is one easier than the other to support on the server side?
+  * Does common convention point more to one way than the other?
+  * If we had many items in a series, and/or a large key name, it seems like using commas would be more efficient and easier to read the URL for developers/QA
+
+# Transaction Types
+## Receive Data
+Get data based on parameters set for URL.
+
+### Endpoint
+/get
+
+### Type
+GET
+
+### Request
+ItemDataKeys
+* cTreeName
+
+ListDataKeys
+* postType & segmentType
+  * sort types: * (unspecified/determined by server)
+  * parents: (none)
+  * subdata: (none)
+* post
+  * sort types: suggested (default, not available when "for" parameter specified), rating (default fallback if suggested not available)
+  * parents: (none), parent, child
+  * subdata: description, segmentVariation
+* description
+  * sort types: rating
+  * parents: post
+  * subdata: segmentVariation
+* segmentVariation
+  * sort types: rating
+  * parents: segment
+  * subdata: (none)
+* feedback
+  * sort types: rating
+  * parents: description, feedback
+  * subdata: (none)
+* query // search for posts
+  * sort types: N/A
+  * parents: (none), parent // does not restrict results to parent, but items with matching parent are listed first
+  * subdata: description, segmentVariation
+
+Parameters
+* Required
+  * <ItemDataKey>=<true|false|> // default is true
+  * <ListDataKey>=<String|StringList|SortType|> // default depends on data key
+  * for<ParentDataKey>=<String|StringList|> // required for data tied to a parent, empty looks for data with empty value for parent data
+* Optional
+  * pageSize=Integer // only when sort type used, default is 20
+  * offset=String // only for 0 or 1 "for" filter, default is none
+  * <SubDataKey>Count=Integer // subdata always uses default sort, default is 1
+  * postType=<String|StringList> // only for post and query, restricts posts in list to those matching the specified type(s)
+
+### Response
+```
+{
+  request: { // not sure if it's worth including this, but could be useful, especially if a default value ends up being used by the server
+    cTreeKey: String,
+    <ItemDataKey>: Boolean,
+    <ListDataKey>: String,
+    for<ParentDataKey>: String,
+    <ListDataKey>PageSize: Integer,
+    <ListDataKey>Offset: String,
+    <ListDataKey><SubDataKey>Count: Integer
+  },
+  <ItemDataKey>: <ItemDataType>,
+  <ListDataKey>: [
+    {
+      id: String,
+      <SubDataKey>: [
+        {}
+      ]
+    }
+  ],
+  <ListDataKey>NextPageOffset: String
+  for<ParentDataKey>: {
+    String: { // this string is the ID of the parent data
+      <ListDataKey>: [
+        {}
+      ],
+      <ListDataKey>NextPageOffset: String
+    }
+  }
+}
+```
+
+### Example
+Request variations (since "*" is the default sort type, it can be excluded, and if the server supports it we could even remove "=")
+* /get?cTreeKey=String&cTreeName=true&postType=*&segmentType=*
+* /get?cTreeKey=String&cTreeName=&postType=&segmentType=
+* /get?cTreeKey=String&cTreeName&postType&segmentType
+
+Response
+```
+{
+  request: {
+    cTreeKey: String,
+    cTreeName: true,
+    postType: "*",
+    segmentType: "*"
+  },
+  cTreeName: String,
+  postType: [
+    {
+      id: String,
+      name: String,
+      parentsRequired: Boolean,
+      parentsMax: Integer,
+      iconUrl: String,
+      color: String, // could start using an integer instead
+      description: String,
+      prompt: String
+    }
+  ],
+  segmentType: [
+    {
+      id: String,
+      componentName: String,
+      canBeThumbnail: Boolean
+    }
+  ]
+}
+```
+
+## Send Data
+Add/update stored data based on provided JSON, treated as a single transaction (i.e. no partial updates).
+
+### Endpoint
+/put
+
+### Type
+POST
+
+### Request
+```
+{
+  post: {
+  },
+  for<ParentDataKey>: {
+    String: {
+      <ListDataKey>: [
+        {}
+      ]
+    }
+  }
+}
+```
+
+### Response
+Same as request, but when ID isn't included for data, to indicate new data should be added, the IDs created should be added to the returned data.
+
+## Send User Data
+Add/update user specific data based, like ratings.  The user the data is set for is the user associated with the session token.
+
+### Endpoint
+/put-user
+
+### Type
+POST
+
+### Request
+```
+{
+  for<ParentDataKey>: [
+    String
+  ],
+  rating: <-1|0|1> // until users are supported this can be treated as a blind update
+}
+```
+
+### Return
+```
+{
+  request: {
+    for<ParentDataKey>: String,
+    rating: Integer
+  },
+  previous: {
+    for<ParentDataKey>: {
+      String: {
+        rating: Integer // the previous rating by the user - until we have users this can always be 0
+      }
+    }
+  },
+  updated: {
+    for<ParentDataKey>: {
+      String: {
+        rating: Integer // the new user rating, even if unchanged - until we have users this should always match the request
+      }
+    }
+  }
+}
+```
