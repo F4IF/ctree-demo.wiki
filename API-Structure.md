@@ -44,39 +44,43 @@ GET
 
 ### Request
 ItemDataKeys
-* cTreeName
+* `cTreeName`
 
-ListDataKeys
-* postType & segmentType
-  * sort types: * (unspecified/determined by server)
-  * parents: (none)
-  * subdata: (none)
-* post
-  * sort types: suggested (default, not available when "for" parameter specified), rating (default fallback if suggested not available)
-  * parents: (none), parent, child
-  * subdata: description, segmentVariation
-* description
-  * sort types: rating
-  * parents: post
-  * subdata: segmentVariation
-* segmentVariation
-  * sort types: rating
-  * parents: segment
-  * subdata: (none)
-* feedback
-  * sort types: rating
-  * parents: description, feedback
-  * subdata: (none)
-* query // search for posts
-  * sort types: N/A
-  * parents: (none), parent // does not restrict results to parent, but items with matching parent are listed first
-  * subdata: description, segmentVariation
+ListDataKeys - the key used determines which values can be used for each of the others listed (see the Parameters section below)
+* `postType`
+  * SortTypes: `*` (default, determined by server)
+  * ParentDataKeys: N/A
+  * SubDataKeys: N/A
+* `segmentType`
+  * SortTypes: `*` (default, determined by server)
+  * ParentDataKeys: N/A
+  * SubDataKeys: N/A
+* `post`
+  * SortTypes: `suggested` (default, not available when `for<ParentDataKey>` parameter specified), `rating` (default fallback if suggested not available)
+  * ParentDataKeys: `Parent`, `Child` (optional)
+  * SubDataKeys: `description`, `segmentVariation`
+* `description`
+  * SortTypes: `rating` (default)
+  * ParentDataKeys: `Post` (required if ListDataKey is set to a SortType)
+  * SubDataKeys: `segmentVariation`
+* `segmentVariation`
+  * SortTypes: `rating` (default)
+  * ParentDataKeys: `Segment` (requires either of these if ListDataKey is set to a SortType)
+  * SubDataKeys: N/A
+* `feedback`
+  * SortTypes: `rating` (default)
+  * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey is set to a SortType)
+  * SubDataKeys: N/A
+* `query` // search for posts
+  * SortTypes: N/A
+  * ParentDataKeys: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
+  * SubDataKeys: `description`, `segmentVariation`
 
 Parameters
 * Required
-  * `<ItemDataKey>=<true|false|>` - default is true
-  * `<ListDataKey>=<String|StringList|SortType|>` - default depends on data key
-  * `for<ParentDataKey>=<String|StringList|>` - required for data tied to a parent, empty looks for data with empty value for parent data
+  * `<ItemDataKey>=<true|false>` - default is true
+  * `<ListDataKey>=<String|StringList|SortType>` - default depends on data key, String values are expected to be a UUID (except for `query`, where it's a search term)
+  * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, default looks for data with empty value for parent data
 * Optional
   * `pageSize=Integer` - only when sort type used, default is 20
   * `offset=String` - only for 0 or 1 "for" filter, default is none
@@ -116,8 +120,12 @@ Parameters
 }
 ```
 
-### Example
-Request variations (since "*" is the default sort type, it can be excluded, and if the server supports it we could even remove "=")
+### Examples
+
+Combining request: this combines the requests to get the cTreeName, list of all post types, and list of all segment types
+* `/get?cTreeKey=String&cTreeName=true&postType=*&segmentType=*`
+
+Request variations: since true is the default for cTreeName and "*" is the default sort type, it can be excluded, and if the server supports it we could even remove "="
 * `/get?cTreeKey=String&cTreeName=true&postType=*&segmentType=*`
 * `/get?cTreeKey=String&cTreeName=&postType=&segmentType=`
 * `/get?cTreeKey=String&cTreeName&postType&segmentType`
