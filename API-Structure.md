@@ -82,10 +82,10 @@ Parameters
   * `<ListDataKey>=<String|StringList|SortType>` - default depends on data key, String values are expected to be a UUID (except for `query`, where it's a search term)
   * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, default looks for data with empty value for parent data
 * Optional
-  * `pageSize=Integer` - only when sort type used, default is 20
-  * `offset=String` - only for 0 or 1 "for" filter, default is none
-  * `<SubDataKey>Count=Integer` - subdata always uses default sort, default is 1
-  * `postType=<String|StringList>` - only for post and query, restricts posts in list to those matching the specified type(s)
+  * `pageSize=<Integer>` - default is 20, only valid when sort type used
+  * `offset=<String>` - default is none, only valid when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
+  * `<SubDataKey>Count=<Integer>` - default is 1, subdata returned always uses default sort
+  * `postType=<String|StringList>` - only valid for post and query, restricts posts in list to those matching the specified type(s)
 
 ### Response
 ```
@@ -121,42 +121,52 @@ Parameters
 ```
 
 ### Examples
+DataKey Parameters: using the DataKey values listed above to create correct keys and values
+* `/get?cTreeKey=ABC123&post=suggested` - returns up to 20 (default page size) of the top suggested posts for the user, from the cTree with the ID "ABC123"
+* `/get?cTreeKey=ABC123&post=suggested&forParent=DEF456` - returns up to 20 of the top suggested posts with the parent having ID "DEF456"
+* `/get?cTreeKey=ABC123&post=suggested&forParent=DEF456&descriptionCount=3&segmentVariationCount=7` - load 3 descriptions with 7 variations for each segment in each post in the returned list of posts
+* `/get?cTreeKey=ABC123&post=suggested&forParent=DEF456&forChild=<String>` - *NOT* valid to use both ParentDataKeys
+* `/get?cTreeKey=ABC123&feedback=rating` - *NOT* valid because feedback requires setting a ParentDataKey
+* `/get?cTreeKey=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID "DEF789"
 
 Combining request: this combines the requests to get the cTreeName, list of all post types, and list of all segment types
-* `/get?cTreeKey=String&cTreeName=true&postType=*&segmentType=*`
+* `/get?cTreeKey=ABC123&cTreeName=true&postType=*&segmentType=*`
 
 Request variations: since true is the default for cTreeName and "*" is the default sort type, it can be excluded, and if the server supports it we could even remove "="
-* `/get?cTreeKey=String&cTreeName=true&postType=*&segmentType=*`
-* `/get?cTreeKey=String&cTreeName=&postType=&segmentType=`
-* `/get?cTreeKey=String&cTreeName&postType&segmentType`
+* `/get?cTreeKey=ABC123&cTreeName=true`
+  * `/get?cTreeKey=ABC123&cTreeName=`
+  * `/get?cTreeKey=ABC123&cTreeName`
+* `/get?cTreeKey=ABC123&segmentType=*`
+  * `/get?cTreeKey=ABC123&segmentType=`
+  * `/get?cTreeKey=ABC123&segmentType`
 
-Response
+Response: example for `/get?cTreeKey=ABC123&cTreeName&postType&segmentType`
 ```
 {
   request: {
-    cTreeKey: String,
+    cTreeKey: "ABC123",
     cTreeName: true,
     postType: "*",
     segmentType: "*"
   },
-  cTreeName: String,
+  cTreeName: "Example Tree Name",
   postType: [
     {
-      id: String,
-      name: String,
-      parentsRequired: Boolean,
-      parentsMax: Integer,
-      iconUrl: String,
-      color: String, // could start using an integer instead
-      description: String,
-      prompt: String
+      id: "DEF456",
+      name: "Example Post Type",
+      parentsRequired: false,
+      parentsMax: 0,
+      iconUrl: "/images/post_type_icon.png',
+      color: "#FF7700", /* could start using an integer instead */
+      description: "This is an example post type",
+      prompt: "Button label to add post with type"
     }
   ],
   segmentType: [
     {
-      id: String,
-      componentName: String,
-      canBeThumbnail: Boolean
+      id: "BDF789",
+      componentName: "example-type-component,
+      canBeThumbnail: true
     }
   ]
 }
