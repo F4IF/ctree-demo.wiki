@@ -48,7 +48,7 @@ ItemDataKeys
 * `cTreeIcon`
 
 ListDataKeys - the key used determines which values can be used for each of the others listed (see the Parameters section below)
-* `cTreeKey` - all other data keys require one or more cTreeKeys
+* `cTreeKey` - always required (may not be required for getting user data, if that becomes part of `/get` in the future)
   * SortTypes: `id` (default) `popular`, `alphabetical`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
@@ -82,6 +82,8 @@ ListDataKeys - the key used determines which values can be used for each of the 
   * SubDataKeys: `description`, `segmentVariation`
 
 Parameters
+* Session
+  * `token=<String>` - required if a session token was previously provided (eventually, most requests may require this)
 * Required - one or more must be set
   * `<ItemDataKey>=<true|false>` - default is true
   * `<ListDataKey>=<String|StringList|SortType>` - default depends on data key, String values are expected to be a UUID (except for `query`, where it's a search term)
@@ -198,6 +200,7 @@ POST
 ### Request
 ```
 {
+  token=<String>,
   post: {
   },
   for<ParentDataKey>: {
@@ -225,6 +228,7 @@ POST
 ### Request
 ```
 {
+  token=<String>,
   for<ParentDataKey>: [
     String
   ],
@@ -236,6 +240,7 @@ POST
 ```
 {
   request: {
+    token=<String>,
     for<ParentDataKey>: String,
     rating: Integer
   },
