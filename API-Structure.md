@@ -11,7 +11,7 @@ This is the API structure required for a server to support cTree functionality.
   * More endpoints makes documentation simpler to describe
   * Fewer endpoints reduces need for clients and documentation to keep track of growing list of endpoints
   * Fewer endpoints allows extending functionality seamlessly on server side if parameter/property keys don't change
-* Should /put-user use parameters instead of (or in addition to) a JSON request body?
+* Should `/put-user` use parameters instead of (or in addition to) a JSON request body?
   * It's probably more efficient to use parameters instead of a JSON body
   * Would this violate standards or conventions since it's a POST type?
   * Would we need to include more complex (i.e. nested) data for the user?
@@ -49,15 +49,15 @@ GET
 
 **ListDataKeys** - the key used determines which values can be used for each of the others listed (see the Parameters section below)
 * `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
-  * SortTypes: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested` - "*" means unspecified/unsorted (server default)
+  * SortTypes: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `postType`
-  * SortTypes: `id` (default), `alphabetical`, `index` - "*" means unspecified/unsorted (server default)
+  * SortTypes: `id` (default), `alphabetical`, `index`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `segmentType`
-  * SortTypes: `id` (default), `alphabetical` - "*" means unspecified/unsorted (server default)
+  * SortTypes: `id` (default), `alphabetical`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `post`
