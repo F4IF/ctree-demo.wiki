@@ -52,34 +52,42 @@ GET
   * SortTypes: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
+  * pageSize default: 10
 * `postType`
   * SortTypes: `id` (default), `alphabetical`, `index`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
+  * pageSize default: 50
 * `segmentType`
   * SortTypes: `id` (default), `alphabetical`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
+  * pageSize default: 50
 * `post`
   * SortTypes: `suggested` (default, not available when `for<ParentDataKey>` parameter specified), `rating` (default fallback if suggested not available)
   * ParentDataKeys: `Parent`, `Child` (optional)
   * SubDataKeys: `description`, `segmentVariation`
+  * pageSize default: 20
 * `description`
   * SortTypes: `rating` (default)
   * ParentDataKeys: `Post` (required if ListDataKey is set to a SortType)
   * SubDataKeys: `segmentVariation`
+  * pageSize default: 3
 * `segmentVariation`
   * SortTypes: `rating` (default)
   * ParentDataKeys: `Segment` (requires either of these if ListDataKey is set to a SortType)
   * SubDataKeys: N/A
+  * pageSize default: 3
 * `feedback`
   * SortTypes: `rating` (default)
   * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey is set to a SortType)
   * SubDataKeys: N/A
+  * pageSize default: 10
 * `query` - search for posts
   * SortTypes: N/A
   * ParentDataKeys: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
   * SubDataKeys: `description`, `segmentVariation`
+  * pageSize default: 20
 
 **Parameters**
 * Session
