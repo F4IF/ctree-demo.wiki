@@ -50,44 +50,44 @@ GET
 **ListDataKeys** - the key used determines which values can be used for each of the others listed (see the Parameters section below)
 * `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
   * SortTypes: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested`
+  * pageSize default: 10
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
-  * pageSize default: 10
 * `postType`
   * SortTypes: `id` (default), `alphabetical`, `index`
+  * pageSize default: 50
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
-  * pageSize default: 50
 * `segmentType`
   * SortTypes: `id` (default), `alphabetical`
+  * pageSize default: 50
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
-  * pageSize default: 50
 * `post`
   * SortTypes: `suggested` (default, not available when `for<ParentDataKey>` parameter specified), `rating` (default fallback if suggested not available)
+  * pageSize default: 20
   * ParentDataKeys: `Parent`, `Child` (optional)
   * SubDataKeys: `description`, `segmentVariation`
-  * pageSize default: 20
 * `description`
   * SortTypes: `rating` (default)
+  * pageSize default: 3
   * ParentDataKeys: `Post` (required if ListDataKey is set to a SortType)
   * SubDataKeys: `segmentVariation`
-  * pageSize default: 3
 * `segmentVariation`
   * SortTypes: `rating` (default)
+  * pageSize default: 3
   * ParentDataKeys: `Segment` (requires either of these if ListDataKey is set to a SortType)
   * SubDataKeys: N/A
-  * pageSize default: 3
 * `feedback`
   * SortTypes: `rating` (default)
+  * pageSize default: 10
   * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey is set to a SortType)
   * SubDataKeys: N/A
-  * pageSize default: 10
 * `query` - search for posts
   * SortTypes: N/A
+  * pageSize default: 20
   * ParentDataKeys: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
   * SubDataKeys: `description`, `segmentVariation`
-  * pageSize default: 20
 
 **Parameters**
 * Session
@@ -97,7 +97,7 @@ GET
   * `<ListDataKey>=<String|StringList|SortType>` - when parameter included, the default value is the default SortType for the ListDataKey, String values are expected to be a UUID (except for `query`, where it's a search term)
 * List Modifiers
   * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, empty value looks for items with nothing set for entry of type ParentDataKey
-  * `pageSize=<Integer>` - default is 20 when not included, only valid when sort type used
+  * `pageSize=<Integer>` - default when not included depends on ListDataKey, only valid for query or when sort type used
   * `offset=<String>` - default is none when empty or not included, only valid when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
   * `postType=<String|StringList>` - only valid for post and query, restricts posts in list to those matching the specified type(s)
 * Item Subdata Modifiers
