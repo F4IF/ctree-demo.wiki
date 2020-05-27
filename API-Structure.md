@@ -43,11 +43,11 @@ Get data based on parameters set for URL.
 GET
 
 ### Request
-ItemDataKeys - keys used to indicate when specific data should be included (usually details about the cTree itself)
+**ItemDataKeys** - keys used to indicate when specific data should be included (usually details about the cTree itself)
 * `cTreeName`
 * `cTreeIcon`
 
-ListDataKeys - the key used determines which values can be used for each of the others listed (see the Parameters section below)
+**ListDataKeys** - the key used determines which values can be used for each of the others listed (see the Parameters section below)
 * `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
   * SortTypes: `id` (default), `popular`, `alphabetical`
   * ParentDataKeys: N/A
@@ -81,7 +81,7 @@ ListDataKeys - the key used determines which values can be used for each of the 
   * ParentDataKeys: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
   * SubDataKeys: `description`, `segmentVariation`
 
-Parameters
+**Parameters**
 * Session
   * `token=<String>` - required if a session token was previously provided (eventually, most requests may require this)
 * Required - include one or more (cTreeKey required)
