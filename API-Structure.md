@@ -76,7 +76,7 @@ GET
   * SortTypes: `rating` (default)
   * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey is set to a SortType)
   * SubDataKeys: N/A
-* `query` // search for posts
+* `query` - search for posts
   * SortTypes: N/A
   * ParentDataKeys: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
   * SubDataKeys: `description`, `segmentVariation`
