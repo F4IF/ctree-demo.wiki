@@ -43,7 +43,7 @@ Get data based on parameters set for URL.
 GET
 
 ### Request
-ItemDataKeys
+ItemDataKeys - keys used to indicate when specific data should be included (usually details about the cTree itself)
 * `cTreeName`
 * `cTreeIcon`
 
