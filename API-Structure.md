@@ -45,14 +45,19 @@ GET
 ### Request
 ItemDataKeys
 * `cTreeName`
+* `cTreeIcon`
 
 ListDataKeys - the key used determines which values can be used for each of the others listed (see the Parameters section below)
+* `cTreeKey` - all other data keys require one or more cTreeKeys
+  * SortTypes: `id` (default) `popular`, `alphabetical`
+  * ParentDataKeys: N/A
+  * SubDataKeys: N/A
 * `postType`
-  * SortTypes: `*` (default, determined by server)
+  * SortTypes: `id` (default)
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `segmentType`
-  * SortTypes: `*` (default, determined by server)
+  * SortTypes: `id` (default)
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `post`
@@ -77,13 +82,14 @@ ListDataKeys - the key used determines which values can be used for each of the 
   * SubDataKeys: `description`, `segmentVariation`
 
 Parameters
-* Required
+* Required - one or more must be set
   * `<ItemDataKey>=<true|false>` - default is true
   * `<ListDataKey>=<String|StringList|SortType>` - default depends on data key, String values are expected to be a UUID (except for `query`, where it's a search term)
+* List Modifiers
   * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, default looks for data with empty value for parent data
-* Optional
   * `pageSize=<Integer>` - default is 20, only valid when sort type used
   * `offset=<String>` - default is none, only valid when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
+* Item Subdata Modifiers
   * `<SubDataKey>Count=<Integer>` - default is 1, subdata returned always uses default sort
   * `postType=<String|StringList>` - only valid for post and query, restricts posts in list to those matching the specified type(s)
 
@@ -99,22 +105,26 @@ Parameters
     <ListDataKey>Offset: String,
     <ListDataKey><SubDataKey>Count: Integer
   },
-  <ItemDataKey>: <ItemDataType>,
-  <ListDataKey>: [
-    {
-      id: String,
-      <SubDataKey>: [
-        {}
-      ]
-    }
-  ],
-  <ListDataKey>NextPageOffset: String
-  for<ParentDataKey>: {
-    String: { // this string is the ID of the parent data
+  cTrees: {
+    <cTreeKey>: {
+      <ItemDataKey>: <ItemDataType>,
       <ListDataKey>: [
-        {}
+        {
+          id: String,
+          <SubDataKey>: [
+            {}
+          ]
+        }
       ],
       <ListDataKey>NextPageOffset: String
+      for<ParentDataKey>: {
+        String: { // this string is the ID of the parent data
+          <ListDataKey>: [
+            {}
+          ],
+          <ListDataKey>NextPageOffset: String
+        }
+      }
     }
   }
 }
@@ -130,13 +140,13 @@ DataKey Parameters: using the DataKey values listed above to create correct keys
 * `/get?cTreeKey=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID "DEF789"
 
 Combining request: this combines the requests to get the cTreeName, list of all post types, and list of all segment types
-* `/get?cTreeKey=ABC123&cTreeName=true&postType=*&segmentType=*`
+* `/get?cTreeKey=ABC123&cTreeName=true&postType=id&segmentType=id`
 
-Request variations: since true is the default for cTreeName and "*" is the default sort type, it can be excluded, and if the server supports it we could even remove "="
+Request variations: since true is the default for cTreeName and "id" is the default sort type, it can be excluded, and if the server supports it we could even remove "="
 * `/get?cTreeKey=ABC123&cTreeName=true`
   * `/get?cTreeKey=ABC123&cTreeName=`
   * `/get?cTreeKey=ABC123&cTreeName`
-* `/get?cTreeKey=ABC123&segmentType=*`
+* `/get?cTreeKey=ABC123&segmentType=id`
   * `/get?cTreeKey=ABC123&segmentType=`
   * `/get?cTreeKey=ABC123&segmentType`
 
@@ -146,8 +156,8 @@ Response: example for `/get?cTreeKey=ABC123&cTreeName&postType&segmentType`
   request: {
     cTreeKey: "ABC123",
     cTreeName: true,
-    postType: "*",
-    segmentType: "*"
+    postType: "id",
+    segmentType: "id"
   },
   cTreeName: "Example Tree Name",
   postType: [
