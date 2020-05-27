@@ -48,16 +48,16 @@ ItemDataKeys - keys used to indicate when specific data should be included (usua
 * `cTreeIcon`
 
 ListDataKeys - the key used determines which values can be used for each of the others listed (see the Parameters section below)
-* `cTreeKey` - always required (may not be required for getting user data, if that becomes part of `/get` in the future)
-  * SortTypes: `id` (default) `popular`, `alphabetical`
+* `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
+  * SortTypes: `id` (default), `popular`, `alphabetical`
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `postType`
-  * SortTypes: `id` (default)
+  * SortTypes: `index` (default)
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `segmentType`
-  * SortTypes: `id` (default)
+  * SortTypes: `alphabetical` (default)
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `post`
@@ -84,47 +84,47 @@ ListDataKeys - the key used determines which values can be used for each of the 
 Parameters
 * Session
   * `token=<String>` - required if a session token was previously provided (eventually, most requests may require this)
-* Required - one or more must be set
-  * `<ItemDataKey>=<true|false>` - default is true
-  * `<ListDataKey>=<String|StringList|SortType>` - default depends on data key, String values are expected to be a UUID (except for `query`, where it's a search term)
+* Required - include one or more (cTreeKey required)
+  * `<ItemDataKey>=<true|false>` - default is true if parameter is included
+  * `<ListDataKey>=<String|StringList|SortType>` - default value (when parameter is included) is default SortType for the ListDataKey, String values are expected to be a UUID (except for `query`, where it's a search term)
 * List Modifiers
-  * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, default looks for data with empty value for parent data
-  * `pageSize=<Integer>` - default is 20, only valid when sort type used
-  * `offset=<String>` - default is none, only valid when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
-* Item Subdata Modifiers
-  * `<SubDataKey>Count=<Integer>` - default is 1, subdata returned always uses default sort
+  * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, empty value looks for items with nothing set for entry of type ParentDataKey
+  * `pageSize=<Integer>` - default is 20 when not included, only valid when sort type used
+  * `offset=<String>` - default is none when empty or not included, only valid when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
   * `postType=<String|StringList>` - only valid for post and query, restricts posts in list to those matching the specified type(s)
+* Item Subdata Modifiers
+  * `<SubDataKey>Count=<Integer>` - default is 1 when not included, subdata returned always uses default sort (can include parameters for each SubDataKey)
 
 ### Response
 ```
 {
   request: { // not sure if it's worth including this, but could be useful, especially if a default value ends up being used by the server
-    cTreeKey: String,
-    <ItemDataKey>: Boolean,
-    <ListDataKey>: String,
-    for<ParentDataKey>: String,
-    <ListDataKey>PageSize: Integer,
-    <ListDataKey>Offset: String,
-    <ListDataKey><SubDataKey>Count: Integer
+    cTreeKey: <String>,
+    <ItemDataKey>: <Boolean>,
+    <ListDataKey>: <String>,
+    for<ParentDataKey>: <String>,
+    <ListDataKey>PageSize: <Integer>,
+    <ListDataKey>Offset: <String>,
+    <ListDataKey><SubDataKey>Count: <Integer>
   },
   cTrees: {
     <cTreeKey>: {
       <ItemDataKey>: <ItemDataType>,
       <ListDataKey>: [
         {
-          id: String,
+          id: <String>,
           <SubDataKey>: [
             {}
           ]
         }
       ],
-      <ListDataKey>NextPageOffset: String
+      <ListDataKey>NextPageOffset: <String>
       for<ParentDataKey>: {
         String: { // this string is the ID of the parent data
           <ListDataKey>: [
             {}
           ],
-          <ListDataKey>NextPageOffset: String
+          <ListDataKey>NextPageOffset: <String>
         }
       }
     }
@@ -155,32 +155,32 @@ Request variations: since true is the default for cTreeName and "id" is the defa
 Response: example for `/get?cTreeKey=ABC123&cTreeName&postType&segmentType`
 ```
 {
-  request: {
-    cTreeKey: "ABC123",
-    cTreeName: true,
-    postType: "id",
-    segmentType: "id"
+  "request": {
+    "cTreeKey": "ABC123",
+    "cTreeName": true,
+    "postType": "id",
+    "segmentType": "id"
   },
-  cTrees: {
-    ABC123: {
-      cTreeName: "Example Tree Name",
-      postType: [
+  "cTrees": {
+    "ABC123": {
+      "cTreeName": "Example Tree Name",
+      "postType": [
         {
-          id: "DEF456",
-          name: "Example Post Type",
-          parentsRequired: false,
-          parentsMax: 0,
-          iconUrl: "/images/post_type_icon.png',
-          color: "#FF7700", /* could start using an integer instead */
-          description: "This is an example post type",
-          prompt: "Button label to add post with type"
+          "id": "DEF456",
+          "name": "Example Post Type",
+          "parentsRequired": false,
+          "parentsMax": 0,
+          "iconUrl": "/images/post_type_icon.png",
+          "color": "#FF7700", /* could start using an integer instead */
+          "description": "This is an example post type",
+          "prompt": "Button label to add post with type"
         }
       ],
-      segmentType: [
+      "segmentType": [
         {
-          id: "BDF789",
-          componentName: "example-type-component,
-          canBeThumbnail: true
+          "id": "BDF789",
+          "componentName": "example-type-component,
+          "canBeThumbnail": true
         }
       ]
     }
