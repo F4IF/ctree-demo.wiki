@@ -159,26 +159,30 @@ Response: example for `/get?cTreeKey=ABC123&cTreeName&postType&segmentType`
     postType: "id",
     segmentType: "id"
   },
-  cTreeName: "Example Tree Name",
-  postType: [
-    {
-      id: "DEF456",
-      name: "Example Post Type",
-      parentsRequired: false,
-      parentsMax: 0,
-      iconUrl: "/images/post_type_icon.png',
-      color: "#FF7700", /* could start using an integer instead */
-      description: "This is an example post type",
-      prompt: "Button label to add post with type"
+  cTrees: {
+    ABC123: {
+      cTreeName: "Example Tree Name",
+      postType: [
+        {
+          id: "DEF456",
+          name: "Example Post Type",
+          parentsRequired: false,
+          parentsMax: 0,
+          iconUrl: "/images/post_type_icon.png',
+          color: "#FF7700", /* could start using an integer instead */
+          description: "This is an example post type",
+          prompt: "Button label to add post with type"
+        }
+      ],
+      segmentType: [
+        {
+          id: "BDF789",
+          componentName: "example-type-component,
+          canBeThumbnail: true
+        }
+      ]
     }
-  ],
-  segmentType: [
-    {
-      id: "BDF789",
-      componentName: "example-type-component,
-      canBeThumbnail: true
-    }
-  ]
+  }
 }
 ```
 
