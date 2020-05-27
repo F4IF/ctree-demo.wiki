@@ -49,15 +49,15 @@ GET
 
 **ListDataKeys** - the key used determines which values can be used for each of the others listed (see the Parameters section below)
 * `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
-  * SortTypes: `id` (default), `popular`, `alphabetical`
+  * SortTypes: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested` - "*" means unspecified/unsorted (server default)
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `postType`
-  * SortTypes: `index` (default)
+  * SortTypes: `id` (default), `alphabetical`, `index` - "*" means unspecified/unsorted (server default)
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `segmentType`
-  * SortTypes: `alphabetical` (default)
+  * SortTypes: `id` (default), `alphabetical` - "*" means unspecified/unsorted (server default)
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
 * `post`
@@ -86,7 +86,7 @@ GET
   * `token=<String>` - required if a session token was previously provided (eventually, most requests may require this)
 * Required - include one or more (cTreeKey required)
   * `<ItemDataKey>=<true|false>` - default is true if parameter is included
-  * `<ListDataKey>=<String|StringList|SortType>` - default value (when parameter is included) is default SortType for the ListDataKey, String values are expected to be a UUID (except for `query`, where it's a search term)
+  * `<ListDataKey>=<String|StringList|SortType>` - when parameter included, the default value is the default SortType for the ListDataKey, String values are expected to be a UUID (except for `query`, where it's a search term)
 * List Modifiers
   * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, empty value looks for items with nothing set for entry of type ParentDataKey
   * `pageSize=<Integer>` - default is 20 when not included, only valid when sort type used
