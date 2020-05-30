@@ -3,7 +3,7 @@ This is the API structure required for a server to support cTree functionality.
 **WARNING:** this is still under design
 
 # Discussion
-* Should the cTree key be part of the path instead of the parameters? (ex. `/get/testTree?...` or `/testTree/get?...` instead of `/get?cTreeKey=testTree&...`)
+* Should the cTree key be part of the path instead of the parameters? (ex. `/get/testTree?...` or `/testTree/get?...` instead of `/get?cTree=testTree&...`)
 * Should there be 1 endpoint for each transaction type (get, put, user-put) or data type (ex. feedback, post, segmentVariation, etc.)?
   * Fewer endpoints makes server side processing more complicated
   * More endpoints means larger changes may need to be broken down into multiple requests
@@ -71,17 +71,17 @@ GET
 * `description`
   * SortTypes: `rating` (default)
   * pageSize default: 3
-  * ParentDataKeys: `Post` (required if ListDataKey is set to a SortType)
+  * ParentDataKeys: `Post` (required if ListDataKey set to a SortType)
   * SubDataKeys: `segmentVariation`
 * `segmentVariation`
   * SortTypes: `rating` (default)
   * pageSize default: 3
-  * ParentDataKeys: `Segment` (requires either of these if ListDataKey is set to a SortType)
+  * ParentDataKeys: `Segment` (required if ListDataKey set to a SortType)
   * SubDataKeys: N/A
 * `feedback`
   * SortTypes: `rating` (default)
   * pageSize default: 10
-  * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey is set to a SortType)
+  * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey set to a SortType)
   * SubDataKeys: N/A
 * `query` - search for posts
   * SortTypes: N/A
@@ -92,13 +92,13 @@ GET
 **Parameters**
 * Session
   * `token=<String>` - required if a session token was previously provided (eventually, most requests may require this)
-* Required - include one or more (cTreeKey required)
+* Required - include one or more (cTree required)
   * `<ItemDataKey>=<true|false>` - default is true if parameter is included
   * `<ListDataKey>=<String|StringList|SortType>` - when parameter included, the default value is the default SortType for the ListDataKey, String values are expected to be a UUID (except for `query`, where it's a search term)
 * List Modifiers
   * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, empty value looks for items with nothing set for entry of type ParentDataKey
-  * `pageSize=<Integer>` - default when not included depends on ListDataKey, only valid for query or when sort type used
-  * `offset=<String>` - default is none when empty or not included, only valid when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
+  * `pageSize=<Integer>` - default when not included depends on ListDataKey, only valid for query or when SortType used
+  * `pageOffset=<String>` - default is none when empty or not included, only valid for query or when SortType used, and when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
   * `postType=<String|StringList>` - only valid for post and query, restricts posts in list to those matching the specified type(s)
 * Item Subdata Modifiers
   * `<SubDataKey>Count=<Integer>` - default is 1 when not included, subdata returned always uses default sort (can include parameters for each SubDataKey)
@@ -107,16 +107,16 @@ GET
 ```
 {
   request: { // not sure if it's worth including this, but could be useful, especially if a default value ends up being used by the server
-    cTreeKey: <String>,
+    cTree: <String>,
     <ItemDataKey>: <Boolean>,
     <ListDataKey>: <String>,
     for<ParentDataKey>: <String>,
     <ListDataKey>PageSize: <Integer>,
-    <ListDataKey>Offset: <String>,
+    <ListDataKey>PageOffset: <String>,
     <ListDataKey><SubDataKey>Count: <Integer>
   },
   cTrees: {
-    <cTreeKey>: {
+    <cTree>: {
       <ItemDataKey>: <ItemDataType>,
       <ListDataKey>: [
         {
@@ -142,29 +142,47 @@ GET
 
 ### Examples
 DataKey Parameters: using the DataKey values listed above to create correct keys and values
-* `/get?cTreeKey=ABC123&post=suggested` - returns up to 20 (default page size) of the top suggested posts for the user, from the cTree with the ID "ABC123"
-* `/get?cTreeKey=ABC123&post=suggested&forParent=DEF456` - returns up to 20 of the top suggested posts with the parent having ID "DEF456"
-* `/get?cTreeKey=ABC123&post=suggested&forParent=DEF456&descriptionCount=3&segmentVariationCount=7` - load 3 descriptions with 7 variations for each segment in each post in the returned list of posts
-* `/get?cTreeKey=ABC123&post=suggested&forParent=DEF456&forChild=<String>` - *NOT* valid to use both ParentDataKeys
-* `/get?cTreeKey=ABC123&feedback=rating` - *NOT* valid because feedback requires setting a ParentDataKey
-* `/get?cTreeKey=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID "DEF789"
+* `/get?cTree=ABC123&post=suggested` - returns up to 20 (default page size) of the top suggested posts for the user, from the cTree with the ID "ABC123"
+* `/get?cTree=ABC123&post=suggested&forParent=DEF456` - returns up to 20 of the top suggested posts with the parent having ID "DEF456"
+* `/get?cTree=ABC123&post=suggested&forParent=DEF456&descriptionCount=3&segmentVariationCount=7` - load 3 descriptions with 7 variations for each segment in each post in the returned list of posts
+* `/get?cTree=ABC123&post=suggested&forParent=DEF456&forChild=<String>` - *NOT* valid to use both ParentDataKeys
+* `/get?cTree=ABC123&feedback=rating` - *NOT* valid because feedback requires setting a ParentDataKey
+* `/get?cTree=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID "DEF789"
 
 Combining request: this combines the requests to get the cTreeName, list of all post types, and list of all segment types
-* `/get?cTreeKey=ABC123&cTreeName=true&postType=id&segmentType=id`
+* `/get?cTree=ABC123&cTreeName=true&postType=id&segmentType=id`
 
 Request variations: since true is the default for cTreeName and "id" is the default sort type, it can be excluded, and if the server supports it we could even remove "="
-* `/get?cTreeKey=ABC123&cTreeName=true`
-  * `/get?cTreeKey=ABC123&cTreeName=`
-  * `/get?cTreeKey=ABC123&cTreeName`
-* `/get?cTreeKey=ABC123&segmentType=id`
-  * `/get?cTreeKey=ABC123&segmentType=`
-  * `/get?cTreeKey=ABC123&segmentType`
+* `/get?cTree=ABC123&cTreeName=true`
+  * `/get?cTree=ABC123&cTreeName=`
+  * `/get?cTree=ABC123&cTreeName`
+* `/get?cTree=ABC123&segmentType=id`
+  * `/get?cTree=ABC123&segmentType=`
+  * `/get?cTree=ABC123&segmentType`
 
-Response: example for `/get?cTreeKey=ABC123&cTreeName&postType&segmentType`
+Paged Data: the pageSize and pageOffset can be specified to adjust the items returned from list requests
+*  `/get?cTree=featured&pageSize=3&cTreeName&cTreeIcon - get name and icon for first 3 featured cTrees
+*  `/get?cTree=ABC123&post=rating&pageSize=10&pageOffset=FED987 - get next 10 posts, sorted by rating, starting from the offset identified by the value "FED987"
+*  `/get?cTree=ABC123&segmentVariation&forSegment=DEF789&pageSize=5&pageOffset=EDC876 - get next 8 segment variations for segment with ID "DEF789", with default sorting, starting from the offset identified by the value "EDC876"
+*  `/get?cTree=ABC123&query=text%20to%20search%20for&pageSize=10 - get the first 10 posts matching the query "text to search for"
+
+Post Filters: lists of posts can be filtered by type and/or having a specific parent or child
+*  `/get?cTree=ABC123&post&postType=FDB369 - get a list of posts who's type has ID FDB369
+*  `/get?cTree=ABC123&post&postType=FDB369,DBF258 - get a list of posts who's type has either ID FDB369 or ID DBF258
+*  `/get?cTree=ABC123&post&forParent=ACE765 - get a list of posts who are children of the post (have the parent) with ID ACE765
+*  `/get?cTree=ABC123&post&forChild=ECA567,ACE765 - get a list of posts who are parents of the posts (have the child) with ID ECA567 or ACE765 (each list of posts and next page offset are returned in different objects in the response, under the key forChild and their respective child post ID)
+*  `/get?cTree=ABC123&post&forParent=ACE765&postType=FDB369 - get a list of posts who are children of the post (have the parent) with ID ACE765 and who's type has ID FDB369
+
+Sub-data for list size:
+*  `/get?cTree=ABC123&post&descriptionCount=3&segmentVariationCount=5 - get list of posts, who each have up to 3 descriptions, with each segment having up to 5 variations
+*  `/get?cTree=ABC123&post&descriptionCount=0 - get list of posts, who each have 0 descriptions (default) (they can be loaded later by the post ID)
+*  `/get?cTree=ABC123&description&forPost=DEF537&segmentVariationCount=3 - get list of descriptions for post with ID DEF537, each with up to 3 segment variations
+
+Response: example for `/get?cTree=ABC123&cTreeName&postType&segmentType`
 ```
 {
   "request": {
-    "cTreeKey": "ABC123",
+    "cTree": "ABC123",
     "cTreeName": true,
     "postType": "id",
     "segmentType": "id"
