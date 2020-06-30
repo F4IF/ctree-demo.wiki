@@ -155,17 +155,17 @@ GET
 
 ### Examples
 **DataKey Parameters**: using the DataKey values listed above to create correct keys and values
-* `/get?cTree=ABC123&post=suggested` - returns up to 20 (default page size) of the top suggested posts for the user, from the cTree with the ID "ABC123"
-* `/get?cTree=ABC123&post=suggested&forParent=DEF456` - returns up to 20 of the top suggested posts with the parent having ID "DEF456"
+* `/get?cTree=ABC123&post=suggested` - returns up to 20 (default page size) of the top suggested posts for the user, from the cTree with the ID `ABC123`
+* `/get?cTree=ABC123&post=suggested&forParent=DEF456` - returns up to 20 of the top suggested posts with the parent having ID `DEF456`
 * `/get?cTree=ABC123&post=suggested&forParent=DEF456&descriptionCount=3&segmentVariationCount=7` - load 3 descriptions with 7 variations for each segment in each post in the returned list of posts
 * `/get?cTree=ABC123&post=suggested&forParent=DEF456&forChild=<String>` - *NOT* valid to use both ParentDataKeys
 * `/get?cTree=ABC123&feedback=rating` - **NOT** valid because feedback requires setting a ParentDataKey
-* `/get?cTree=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID "DEF789"
+* `/get?cTree=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID `DEF789`
 
-**Combining Request**: this combines the requests to get the cTreeName, list of all post types, and list of all segment types
+**Combining Request**: this combines the requests to get the `cTreeName`, list of all post types, and list of all segment types
 * `/get?cTree=ABC123&cTreeName=true&postType=id&segmentType=id`
 
-**Request Variations**: since true is the default for cTreeName and "id" is the default sort type, it can be excluded, and if the server supports it we could even remove "="
+**Request Variations**: since true is the default for `cTreeName` and `id` is the default sort type, it can be excluded, and if the server supports it we could even remove "="
 * `/get?cTree=ABC123&cTreeName=true`
   * `/get?cTree=ABC123&cTreeName=`
   * `/get?cTree=ABC123&cTreeName`
@@ -173,23 +173,23 @@ GET
   * `/get?cTree=ABC123&segmentType=`
   * `/get?cTree=ABC123&segmentType`
 
-**Paged Data**: the pageSize and pageOffset can be specified to adjust the items returned from list requests
-*  `/get?cTree=featured&pageSize=3&cTreeName&cTreeIcon - get name and icon for first 3 featured cTrees
-*  `/get?cTree=ABC123&post=rating&pageSize=10&pageOffset=FED987 - get next 10 posts, sorted by rating, starting from the offset identified by the value "FED987"
-*  `/get?cTree=ABC123&segmentVariation&forSegment=DEF789&pageSize=5&pageOffset=EDC876 - get next 8 segment variations for segment with ID "DEF789", with default sorting, starting from the offset identified by the value "EDC876"
-*  `/get?cTree=ABC123&query=text%20to%20search%20for&pageSize=10 - get the first 10 posts matching the query "text to search for"
+**Paged Data**: the `pageSize` and `pageOffset` can be specified to adjust the items returned from list requests
+*  `/get?cTree=featured&pageSize=3&cTreeName&cTreeIcon` - get name and icon for first 3 featured cTrees
+*  `/get?cTree=ABC123&post=rating&pageSize=10&pageOffset=FED987` - get next 10 posts, sorted by rating, starting from the offset identified by the value "FED987"
+*  `/get?cTree=ABC123&segmentVariation&forSegment=DEF789&pageSize=5&pageOffset=EDC876` - get next 8 segment variations for segment with ID `DEF789`, with default sorting, starting from the offset identified by the value `EDC876`
+*  `/get?cTree=ABC123&query=text%20to%20search%20for&pageSize=10` - get the first 10 posts matching the query `text to search for`
 
 **Post Filters**: lists of posts can be filtered by type and/or having a specific parent or child
-*  `/get?cTree=ABC123&post&postType=FDB369 - get a list of posts who's type has ID FDB369
-*  `/get?cTree=ABC123&post&postType=FDB369,DBF258 - get a list of posts who's type has either ID FDB369 or ID DBF258
-*  `/get?cTree=ABC123&post&forParent=ACE765 - get a list of posts who are children of the post (have the parent) with ID ACE765
-*  `/get?cTree=ABC123&post&forChild=ECA567,ACE765 - get a list of posts who are parents of the posts (have the child) with ID ECA567 or ACE765 (each list of posts and next page offset are returned in different objects in the response, under the key forChild and their respective child post ID)
-*  `/get?cTree=ABC123&post&forParent=ACE765&postType=FDB369 - get a list of posts who are children of the post (have the parent) with ID ACE765 and who's type has ID FDB369
+*  `/get?cTree=ABC123&post&postType=FDB369` - get a list of posts who's type has ID `FDB369`
+*  `/get?cTree=ABC123&post&postType=FDB369,DBF258` - get a list of posts who's type has either ID `FDB369` or ID `DBF258`
+*  `/get?cTree=ABC123&post&forParent=ACE765` - get a list of posts who are children of the post (have the parent) with ID `ACE765`
+*  `/get?cTree=ABC123&post&forChild=ECA567,ACE765` - get a list of posts who are parents of the posts (have the child) with ID `ECA567` or `ACE765` (each list of posts and next page offset are returned in different objects in the response, under the key `forChild` and their respective child post ID)
+*  `/get?cTree=ABC123&post&forParent=ACE765&postType=FDB369` - get a list of posts who are children of the post (have the parent) with ID `ACE765` and who's type has ID `FDB369`
 
 **Sub-data Size**: the maximum number of items included in lists within returned data can be modified
-*  `/get?cTree=ABC123&post&descriptionCount=3&segmentVariationCount=5 - get list of posts, who each have up to 3 descriptions, with each segment having up to 5 variations
-*  `/get?cTree=ABC123&post&descriptionCount=0 - get list of posts, who each have 0 descriptions (default) (they can be loaded later by the post ID)
-*  `/get?cTree=ABC123&description&forPost=DEF537&segmentVariationCount=3 - get list of descriptions for post with ID DEF537, each with up to 3 segment variations
+*  `/get?cTree=ABC123&post&descriptionCount=3&segmentVariationCount=5` - get list of posts, who each have up to 3 descriptions, with each segment having up to 5 variations
+*  `/get?cTree=ABC123&post&descriptionCount=0` - get list of posts, who each have 0 descriptions (default) (they can be loaded later by the post ID)
+*  `/get?cTree=ABC123&description&forPost=DEF537&segmentVariationCount=3` - get list of descriptions for post with ID `DEF537`, each with up to 3 segment variations
 
 **Response**: example for `/get?cTree=ABC123&cTreeName&postType&segmentType`
 ```
