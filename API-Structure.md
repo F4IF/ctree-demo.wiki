@@ -53,37 +53,37 @@ GET
   * pageSize default: 10
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
-* `postType`: `<boolean>`
+* `postType`
   * SortTypes: `id` (default), `alphabetical`, `index`
   * pageSize default: 50
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
-* `segmentType`: `<boolean>`
+* `segmentType`
   * SortTypes: `id` (default), `alphabetical`
   * pageSize default: 50
   * ParentDataKeys: N/A
   * SubDataKeys: N/A
-* `post`: `<string>`
+* `post`
   * SortTypes: `suggested` (default, not available when `for<ParentDataKey>` parameter specified), `rating` (default fallback if suggested not available)
   * pageSize default: 20
   * ParentDataKeys: `Parent`, `Child` (optional)
   * SubDataKeys: `description`, `segmentVariation`
-* `description`: `<boolean>`
+* `description`
   * SortTypes: `rating` (default)
   * pageSize default: 3
   * ParentDataKeys: `Post` (required if ListDataKey set to a SortType)
   * SubDataKeys: `segmentVariation`
-* `segmentVariation`: `<boolean>`
+* `segmentVariation`
   * SortTypes: `rating` (default)
   * pageSize default: 3
   * ParentDataKeys: `Segment` (required if ListDataKey set to a SortType)
   * SubDataKeys: N/A
-* `feedback`: `<boolean>`
+* `feedback`
   * SortTypes: `rating` (default)
   * pageSize default: 10
   * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey set to a SortType)
   * SubDataKeys: N/A
-* `query` - `search for posts  *What's the type and format? string?  or would tat be a ID search?`
+* `query` - search for posts
   * SortTypes: N/A
   * pageSize default: 20
   * ParentDataKeys: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
