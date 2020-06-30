@@ -42,6 +42,7 @@ This is the API structure required for a server to support cTree functionality.
 * When a word is enclosed by `<` and `>`, it indicates it should be replaced with a value of that type (either native or defined in this specification).
 * If `|` is used within `<...>` it indicates the start of another type which can be used, or a potential value to use (ex. `<true|false>`).
 * For some types, the valid and default values may depend on other types used.  This is indicated below as sub-items for a value (ex. ListDataKey).
+* In some example JSON data, `<...>` blocks may be inside quotes to ensure proper JSON formatting, but that doesn't mean they shouldn't be replaced (ex. `{ "for<ParentDataKey>": <String> }` should still be replaces with something like `{ "forDescription": "ABC123" }`).
 
 ### Type Definitions
 **StringList** - a series of strings, separated by a comma, without any additional space (ex. `abc,def,hij`)
@@ -119,33 +120,33 @@ GET
 ### Response
 ```
 {
-  request: { // not sure if it's worth including this, but could be useful, especially if a default value ends up being used by the server
-    cTree: <String>,
+  "request": { // not sure if it's worth including this, but could be useful, especially if a default value ends up being used by the server
+    "cTree": <String>,
     <ItemDataKey>: <Boolean>,
     <ListDataKey>: <String>,
-    for<ParentDataKey>: <String>,
-    <ListDataKey>PageSize: <Integer>,
-    <ListDataKey>PageOffset: <String>,
-    <ListDataKey><SubDataKey>Count: <Integer>
+    "for<ParentDataKey>": <String>,
+    "<ListDataKey>PageSize": <Integer>,
+    "<ListDataKey>PageOffset": <String>,
+    "<ListDataKey><SubDataKey>Count": <Integer>
   },
-  cTrees: {
+  "cTrees": {
     <cTree>: {
       <ItemDataKey>: <ItemDataType>,
       <ListDataKey>: [
         {
-          id: <String>,
+          "id": <String>,
           <SubDataKey>: [
             {}
           ]
         }
       ],
-      <ListDataKey>NextPageOffset: <String>
-      for<ParentDataKey>: {
-        String: { // this string is the ID of the parent data
+      "<ListDataKey>NextPageOffset": <String>
+      "for<ParentDataKey>": {
+        <String>: { // this string is the ID of the parent data
           <ListDataKey>: [
             {}
           ],
-          <ListDataKey>NextPageOffset: <String>
+          "<ListDataKey>NextPageOffset": <String>
         }
       }
     }
@@ -239,11 +240,11 @@ POST
 ### Request
 ```
 {
-  token=<String>,
-  post: {
+  "token": <String>,
+  "post": {
   },
-  for<ParentDataKey>: {
-    String: {
+  "for<ParentDataKey>": {
+    <String>: {
       <ListDataKey>: [
         {}
       ]
@@ -267,33 +268,33 @@ POST
 ### Request
 ```
 {
-  token=<String>,
-  for<ParentDataKey>: [
-    String
+  "token": <String>,
+  "for<ParentDataKey>": [
+    <String>
   ],
-  rating: <-1|0|1> // until users are supported this can be treated as a blind update
+  "rating": <-1|0|1> // until users are supported this can be treated as a blind update
 }
 ```
 
 ### Return
 ```
 {
-  request: {
-    token=<String>,
-    for<ParentDataKey>: String,
-    rating: Integer
+  "request": {
+    "token": <String>,
+    "for<ParentDataKey>": <String>,
+    "rating": <Integer>
   },
-  previous: {
-    for<ParentDataKey>: {
-      String: {
-        rating: Integer // the previous rating by the user - until we have users this can always be 0
+  "previous": {
+    "for<ParentDataKey>": {
+      <String>: {
+        "rating": <Integer> // the previous rating by the user - until we have users this can always be 0
       }
     }
   },
-  updated: {
-    for<ParentDataKey>: {
-      String: {
-        rating: Integer // the new user rating, even if unchanged - until we have users this should always match the request
+  "updated": {
+    "for<ParentDataKey>": {
+      <String>: {
+        "rating": <Integer> // the new user rating, even if unchanged - until we have users this should always match the request
       }
     }
   }
