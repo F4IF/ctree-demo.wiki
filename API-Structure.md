@@ -33,6 +33,65 @@ This is the API structure required for a server to support cTree functionality.
   * If we had many items in a series, and/or a large key name, it seems like using commas would be more efficient and easier to read the URL for developers/QA
 
 # Transaction Types
+
+## Types
+### Type Rules
+* Types always start with a capital letter, for both native types and those defined below.
+* Some values may start with a capital letter (ex. `Description` for ParentDataKey, so it uses the appropriate camel case when `for<ParentDataKey>` is replaced with `forDescription`).
+* In this specification, values are always put inside a `code block`, but types are only put in code blocks when used within `<...>` (ex. `Segment` vs. ParentDataKey vs. `for<ParentDataKey>`).
+* When a word is enclosed by `<` and `>`, it indicates it should be replaced with a value of that type (either native or defined in this specification).
+* If `|` is used within `<...>` it indicates the start of another type which can be used, or a potential value to use (ex. `<true|false>`).
+* For some types, the valid and default values may depend on other types used.  This is indicated below as sub-items for a value (ex. ListDataKey).
+
+### Type Definitions
+**StringList** - a series of strings, separated by a comma, without any additional space (ex. `abc,def,hij`)
+
+**ItemDataKey** - keys used to indicate when specific data should be included (usually details about the cTree itself)
+* `cTreeName`
+* `cTreeIcon`
+
+**ListDataKey** - the key used determines which values can be used for each of the others listed (see the Parameters section below)
+* `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
+  * SortType: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested`
+  * pageSize default: 10
+  * ParentDataKey: N/A
+  * SubDataKey: N/A
+* `postType`
+  * SortType: `id` (default), `alphabetical`, `index`
+  * pageSize default: 50
+  * ParentDataKey: N/A
+  * SubDataKey: N/A
+* `segmentType`
+  * SortType: `id` (default), `alphabetical`
+  * pageSize default: 50
+  * ParentDataKey: N/A
+  * SubDataKey: N/A
+* `post`
+  * SortType: `suggested` (default, not available when `for<ParentDataKey>` parameter specified), `rating` (default fallback if suggested not available)
+  * pageSize default: 20
+  * ParentDataKey: `Parent`, `Child` (optional)
+  * SubDataKey: `description`, `segmentVariation`
+* `description`
+  * SortType: `rating` (default)
+  * pageSize default: 3
+  * ParentDataKey: `Post` (required if ListDataKey set to a SortType)
+  * SubDataKey: `segmentVariation`
+* `segmentVariation`
+  * SortType: `rating` (default)
+  * pageSize default: 3
+  * ParentDataKey: `Segment` (required if ListDataKey set to a SortType)
+  * SubDataKey: N/A
+* `feedback`
+  * SortType: `rating` (default)
+  * pageSize default: 10
+  * ParentDataKey: `Description`, `Feedback` (requires either of these if ListDataKey set to a SortType)
+  * SubDataKey: N/A
+* `query` - search for posts
+  * SortType: N/A
+  * pageSize default: 20
+  * ParentDataKey: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
+  * SubDataKey: `description`, `segmentVariation`
+
 ## Receive Data
 Get data based on parameters set for URL.
 
@@ -43,52 +102,6 @@ Get data based on parameters set for URL.
 GET
 
 ### Request
-**ItemDataKeys** - keys used to indicate when specific data should be included (usually details about the cTree itself)
-* `cTreeName`
-* `cTreeIcon`
-
-**ListDataKeys** - the key used determines which values can be used for each of the others listed (see the Parameters section below)
-* `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
-  * SortTypes: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested`
-  * pageSize default: 10
-  * ParentDataKeys: N/A
-  * SubDataKeys: N/A
-* `postType`
-  * SortTypes: `id` (default), `alphabetical`, `index`
-  * pageSize default: 50
-  * ParentDataKeys: N/A
-  * SubDataKeys: N/A
-* `segmentType`
-  * SortTypes: `id` (default), `alphabetical`
-  * pageSize default: 50
-  * ParentDataKeys: N/A
-  * SubDataKeys: N/A
-* `post`
-  * SortTypes: `suggested` (default, not available when `for<ParentDataKey>` parameter specified), `rating` (default fallback if suggested not available)
-  * pageSize default: 20
-  * ParentDataKeys: `Parent`, `Child` (optional)
-  * SubDataKeys: `description`, `segmentVariation`
-* `description`
-  * SortTypes: `rating` (default)
-  * pageSize default: 3
-  * ParentDataKeys: `Post` (required if ListDataKey set to a SortType)
-  * SubDataKeys: `segmentVariation`
-* `segmentVariation`
-  * SortTypes: `rating` (default)
-  * pageSize default: 3
-  * ParentDataKeys: `Segment` (required if ListDataKey set to a SortType)
-  * SubDataKeys: N/A
-* `feedback`
-  * SortTypes: `rating` (default)
-  * pageSize default: 10
-  * ParentDataKeys: `Description`, `Feedback` (requires either of these if ListDataKey set to a SortType)
-  * SubDataKeys: N/A
-* `query` - search for posts
-  * SortTypes: N/A
-  * pageSize default: 20
-  * ParentDataKeys: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
-  * SubDataKeys: `description`, `segmentVariation`
-
 **Parameters**
 * Session
   * `token=<String>` - required if a session token was previously provided (eventually, most requests may require this)
