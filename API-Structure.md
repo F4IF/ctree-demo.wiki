@@ -175,7 +175,7 @@ GET
 
 **Paged Data**: the `pageSize` and `pageOffset` can be specified to adjust the items returned from list requests
 *  `/get?cTree=featured&pageSize=3&cTreeName&cTreeIcon` - get name and icon for first 3 featured cTrees
-*  `/get?cTree=ABC123&post=rating&pageSize=10&pageOffset=FED987` - get next 10 posts, sorted by rating, starting from the offset identified by the value "FED987"
+*  `/get?cTree=ABC123&post=rating&pageSize=10&pageOffset=FED987` - get next 10 posts, sorted by rating, starting from the offset identified by the value `FED987`
 *  `/get?cTree=ABC123&segmentVariation&forSegment=DEF789&pageSize=5&pageOffset=EDC876` - get next 8 segment variations for segment with ID `DEF789`, with default sorting, starting from the offset identified by the value `EDC876`
 *  `/get?cTree=ABC123&query=text%20to%20search%20for&pageSize=10` - get the first 10 posts matching the query `text to search for`
 
