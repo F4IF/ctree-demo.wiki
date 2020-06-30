@@ -4,6 +4,8 @@ This is the API structure required for a server to support cTree functionality.
 
 # Discussion
 * Should the cTree key be part of the path instead of the parameters? (ex. `/get/testTree?...` or `/testTree/get?...` instead of `/get?cTree=testTree&...`)
+  * In most cases, requests will apply to a single cTree
+  * We'd need a different way to handle requesting a list of cTrees
 * Should there be 1 endpoint for each transaction type (get, put, user-put) or data type (ex. feedback, post, segmentVariation, etc.)?
   * Fewer endpoints makes server side processing more complicated
   * More endpoints means larger changes may need to be broken down into multiple requests
