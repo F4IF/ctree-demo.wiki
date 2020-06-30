@@ -158,7 +158,7 @@ GET
 * `/get?cTree=ABC123&post=suggested` - returns up to 20 (default page size) of the top suggested posts for the user, from the cTree with the ID `ABC123`
 * `/get?cTree=ABC123&post=suggested&forParent=DEF456` - returns up to 20 of the top suggested posts with the parent having ID `DEF456`
 * `/get?cTree=ABC123&post=suggested&forParent=DEF456&descriptionCount=3&segmentVariationCount=7` - load 3 descriptions with 7 variations for each segment in each post in the returned list of posts
-* `/get?cTree=ABC123&post=suggested&forParent=DEF456&forChild=<String>` - **NOT** valid to use both ParentDataKey values
+* `/get?cTree=ABC123&post=suggested&forParent=DEF456&forChild=CDE345` - **NOT** valid to use both ParentDataKey values (`Parent` and `Child`)
 * `/get?cTree=ABC123&feedback=rating` - **NOT** valid because feedback requires setting a ParentDataKey
 * `/get?cTree=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID `DEF789`
 
