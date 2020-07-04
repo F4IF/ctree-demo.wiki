@@ -37,6 +37,24 @@ This is the API structure required for a server to support cTree functionality.
   * Should we have a unique user (as a service user) to run all authentication or multiple users? 
 
 # Transaction Types
+## Request token
+all methods must be authorized by JWT. To retrieve a valid token, the frontend application must request a token through /signIn, within a json content (i.e. email and password), as in, the example bellow
+{
+	"email": "postmaster@ctree..org",
+	"password": "ctree2020"
+}
+The method returns a JSON within user data in the body of the response, plus Authorization Bearer <token> in the header.
+
+To create a new user, the method signUp must be called first. Then a user is registered, and once it is approved, it will be granted with permission to retrieve data. Example of a JSON to register a user:
+JSON registration sample 
+{
+    "email": "postmaster@ctree.org",
+    "firstNames": "Postmaster",
+    "lastName": "Ctree",
+    "password": "start"
+}
+
+
 
 ## Types
 ### Type Rules
@@ -231,23 +249,6 @@ GET
   }
 }
 ```
-## Request token
-all methods must be authorized by JWT. To retrieve a valid token, the frontend application must request a token through /signIn, within a json content (i.e. email and password), as in, the example bellow
-{
-	"email": "postmaster@ctree..org",
-	"password": "ctree2020"
-}
-The method returns a JSON within user data in the body of the response, plus Authorization Bearer <token> in the header.
-
-To create a new user, the method signUp must be called first. Then a user is registered, and once it is approved, it will be granted with permission to retrieve data. Example of a JSON to register a user:
-JSON registration sample 
-{
-    "email": "postmaster@ctree.org",
-    "firstNames": "Postmaster",
-    "lastName": "Ctree",
-    "password": "start"
-}
-
 
 ## Send Data
 Add/update stored data based on provided JSON, treated as a single transaction (i.e. no partial updates).
