@@ -33,6 +33,8 @@ This is the API structure required for a server to support cTree functionality.
   * Is one easier than the other to support on the server side?
   * Does common convention point more to one way than the other?
   * If we had many items in a series, and/or a large key name, it seems like using commas would be more efficient and easier to read the URL for developers/QA
+* SignIn and SingUp API methods
+  * Should we have a unique user (as a service user) to run all authentication or multiple users? 
 
 # Transaction Types
 
