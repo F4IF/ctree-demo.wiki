@@ -38,15 +38,18 @@ This is the API structure required for a server to support cTree functionality.
 
 # Transaction Types
 ## Request token
-all methods must be authorized by JWT. To retrieve a valid token, the frontend application must request a token through /signIn, within a json content (i.e. email and password), as in, the example bellow
+* signIn
+** All methods must be authorized by JWT. To retrieve a valid token, the frontend application must request a token through a call to /signIn within a JSON content in the body of the request (i.e. email and password), as in the example bellow:
 {
-	"email": "postmaster@ctree..org",
+	"email": "postmaster@ctree.org",
 	"password": "ctree2020"
 }
-The method returns a JSON within user data in the body of the response, plus Authorization Bearer <token> in the header.
 
-To create a new user, the method signUp must be called first. Then a user is registered, and once it is approved, it will be granted with permission to retrieve data. Example of a JSON to register a user:
-JSON registration sample 
+** The method returns a JSON within user data in the body of the response, plus Authorization Bearer <token> in the header.
+
+* signUp
+** To create a new user, the method /signUp must be called. Then, a user's registered and, once it's approved, permissions will be granted to retrieve data. Example of a JSON to register a user:
+
 {
     "email": "postmaster@ctree.org",
     "firstNames": "Postmaster",
