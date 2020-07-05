@@ -38,9 +38,11 @@ This is the API structure required for a server to support cTree functionality.
 
 # Transaction Types
 ## Request token
-* signIn
-** All methods must be authorized by JWT. To retrieve a valid token, the frontend application must request a token through a call to /signIn within a form-data content in the body of the request (i.e. email and password), as in the example bellow:
-``
+**signIn**
+
+** All methods must be authorized by JWT. To retrieve a valid token, the frontend application must request a token through a call to /signIn within a form-data content in the body of the request (i.e. email and password), as in the example below:
+
+```
 POST /signUp HTTP/1.1 
 Host: iurix.com 
 Content-Type: multipart/form-data;boundary="boundary" 
@@ -53,13 +55,16 @@ postmaster@ctree.org
 Content-Disposition: form-data; name="password"
 
 start
-``
+
+```
 
 ** The method returns a JSON within user data in the body of the response, plus Authorization Bearer <token> in the header.
 
-* signUp
+**signUp**
+
 ** To create a new user, the method /signUp must be called. Then, a user's registered and, once it's approved, permissions will be granted to retrieve data. Example of a form-data to register a user:
-``
+
+```
 POST /signUp HTTP/1.1 
 Host: iurix.com 
 Content-Type: multipart/form-data;boundary="boundary" 
@@ -80,7 +85,7 @@ Postmaster
 Content-Disposition: form-data; name="lastNames"
 
 Ctree   
-``
+```
 
 
 ## Types
