@@ -154,8 +154,9 @@ GET
     "<ListDataKey>PageOffset": <String>,
     "<ListDataKey><SubDataKey>Count": <Integer>
   },
-  "cTrees": {
-    <cTree>: {
+  "cTree": [
+    {
+      "id": <String>,
       <ItemDataKey>: <ItemDataType>,
       <ListDataKey>: [
         {
@@ -175,6 +176,15 @@ GET
         }
       }
     }
+  ],
+  errors: {},
+  meta: {
+    "copyright": <String>,
+    "application": <String>,
+    "version": <String>,
+    "id": <String>,
+    "status": <String>,
+    "message": <String>
   }
 }
 ```
@@ -226,8 +236,9 @@ GET
     "postType": "id",
     "segmentType": "id"
   },
-  "cTrees": {
-    "ABC123": {
+  "cTree": [
+    {
+      "id": "ABC123",
       "cTreeName": "Example Tree Name",
       "postType": [
         {
@@ -249,6 +260,15 @@ GET
         }
       ]
     }
+  ],
+  errors: {},
+  meta: {
+    "copyright": "Copyright (c) 2020 Foundation For an Innovative Future (InnovativeFuture.org)",
+    "application": "cTree Rest API",
+    "version": "0.1d",
+    "id": "HTTP/1.1 200 Authorized",
+    "status": "true",
+    "message": "Successful request. Access allowed"
   }
 }
 ```
@@ -265,7 +285,6 @@ POST
 ### Request
 ```
 {
-  "token": <String>,
   "post": {
   },
   "for<ParentDataKey>": {
@@ -293,7 +312,6 @@ POST
 ### Request
 ```
 {
-  "token": <String>,
   "for<ParentDataKey>": [
     <String>
   ],
@@ -305,7 +323,6 @@ POST
 ```
 {
   "request": {
-    "token": <String>,
     "for<ParentDataKey>": <String>,
     "rating": <Integer>
   },
@@ -322,6 +339,15 @@ POST
         "rating": <Integer> // the new user rating, even if unchanged - until we have users this should always match the request
       }
     }
+  },
+  errors: {},
+  meta: {
+    "copyright": <String>,
+    "application": <String>,
+    "version": <String>,
+    "id": <String>,
+    "status": <String>,
+    "message": <String>
   }
 }
 ```
