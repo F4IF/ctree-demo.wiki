@@ -62,7 +62,7 @@ start
 
 **signUp**
 
-** To create a new user, the method /signUp must be called. Then, a user's registered and, once it's approved, permissions will be granted to retrieve data. Example of a form-data to register a user:
+** To create a new user, the method /signUp must be called. Then, a user's registered and, once it's approved, permissions will be granted to retrieve data. firstNames and lastNames fields are optional. Below, there is an example of a form-data to register a user:
 
 ```
 POST /signUp HTTP/1.1 
