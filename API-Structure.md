@@ -150,6 +150,82 @@ Ctree
   * ParentDataKey: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
   * SubDataKey: `description`, `segmentVariation`
 
+### Response Data
+Different types return different data, as described below.  In cases where the prefix of a data key matches the key for the container, the prefix is dropped (ex. `cTreeName` would just be `name` when it's returned as an item in the `cTree` data).  All data types always include `id`, so that won't be listed.  In some cases (ex. cTree) there may be entries included which are related to the request (ex. <ListDataKey>NextPageOffset), not the type data, which also won't be listed here.
+
+For some types, like `post`, there is nested data which could be moved under `for<ListDataKey>` so it's consistent, instead of being inline with the object.  This makes it a bit nicer for the client to use, but could be changed in favor of consistency.  If that's preferred, this can be updated to remove those nested types and the associated `<SubDataKey>NextPageOffset` values.
+
+* `cTree` - none of these are returned by default
+  * name: `<String>` - the human readable name of the cTree (needs localization support)
+  * icon: `<String>` - a URL for the icon associated with the cTree
+* `postType` - all of these are returned by default
+  * name: `<String>` - the human readable name of the cTree (needs plural variation and localization support)
+  * icon: `<String>` - a URL for the icon associated with the post type
+  * color: `<String>` - a HEX color value (starting with #) associated with the post type
+  * description: `<String>` - a human readable description of what the post type represents (needs localization support)
+  * prompt: `<String>` - a human readable phrase to use in the client indicating if users want to create a new post of the specified type (needs localization support & maybe dynamic context variation support)
+  * parentsRequired: `<Boolean>` - true if all posts of the type are required to have a parent associated with them (must be false if parentsMax=0)
+  * parentsMax: `<Integer>` - number indicating how many parents the type can have, with -1 indicating infinite (can't be 0 if parentsRequired=true)
+  * parentTypes: `[<String>, ...]` - (optional) an array of the IDs for each parent type, with no specific sort order enforced
+* `segmentType` - all of these are returned by default
+  * componentName: `<String>` - the name of the web component used to display segment data with this type
+  * canBeThumbnail: `<Boolean>` - true if the segment data of this type can be shown as a thumbnail for a post (used for preview items to surface thumbnails like images)
+* `post`
+  * included by default
+    * type: `<String>` - the ID of the postType for the post
+    * title: `<String>` - the human readable title for the post (needs localization support)
+    * rating: `<Number>` - the rating value associated with the post (may be a decimal value)
+    * description: `[description, ...]` - (optional) array of description variations (see `description`) for the post (the number and sort order depends on the request)
+    * descriptionNextPageOffset: `<String>` - (optional) offset value which can be used to request the next page of description variations for the post (only included if description is included)
+    * user: `{...}` - (optional) contains info about the post related to the current user, if there is any
+      * bookmarked: `<Boolean>` - indicates if the post has been bookmarked by the current user
+      * rating: `<Integer>` - the rating set for the post by the current user
+  * not included by default
+    * isTop: `<Boolean>` - indicates if the post is considered a top post based on the rating
+    * topChildCount: `<Integer>` - count of posts considered top posts based on their rating, with this post as their parent
+    * childCount: `<Integer>` - count of total posts with this post as their parent
+    * parentCount: `<Integer>` - count of total posts with this post as their child
+    * createdDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of when the post was created
+    * lastInteractionDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of the last interaction related to the post (ex. updated, feedback added, rating changed, etc.)
+    * interactionCount: `<Integer>` - count of total interactions
+    * feedbackCount: `<Integer>` - count of total feedback associated with the post
+* `description`
+  * included by default
+    * rating: `<Number>` - the rating value associated with the description variation (posts can have multiple description variations)
+    * segments: `[segment, ...]` - the array of segments in the description (this is a fixed order for the description variation, not something to be sorted or split into pages)
+  * not included by default
+    * isTop: `<Boolean>` - indicates if the description variation is considered a top variation based on the rating
+    * createdDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of when the description variation was created
+    * lastInteractionDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of the last interaction related to the description variation (ex. updated, feedback added, rating changed, etc.)
+    * interactionCount: `<Integer>` - count of total interactions
+    * feedbackCount: `<Integer>` - count of total feedback associated with the description variation
+* `segment` - all of these are returned by default (don't forget that this should have an ID value too, which we can use for the ParentDataKey when getting a `segmentVariation` list)
+  * segmentVariation: `[segmentVariation, ...]` - (optional) array of segment variations (see `segmentVariation`) for the segment (the number and sort order depends on the request)
+  * segmentVariationNextPageOffset: `<String>` - (optional) offset value which can be used to request the next page of variations for the segment (only included if segmentVariation is included)
+* `segmentVariation` - all of these are returned by default
+  * included by default
+    * type: `<String>` - the ID of the segmentVariationType for the segmentVariation
+    * rating: `<Number>` - the rating value associated with the segmentVariation (may be a decimal value)
+    * data: `<Dynamic>` - the data for the segmentVariation (type of data depends on the segmentVariationType, needs localization support)
+  * not included by default
+    * isTop: `<Boolean>` - indicates if the segmentVariation is considered a top variation based on the rating
+    * createdDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of when the segmentVariation was created
+    * lastInteractionDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of the last interaction related to the segmentVariation (ex. updated, feedback added, rating changed, etc.)
+    * interactionCount: `<Integer>` - count of total interactions
+    * feedbackCount: `<Integer>` - count of total feedback associated with the segmentVariation
+* `feedback` - more complex data is planned, but that can be added later
+  * included by default
+    * rating: `<Number>` - the rating value associated with the feedback (may be a decimal value)
+    * text: `<String>` - the human readable text of the feedback (needs localization support)
+    * author: `<String>` - the ID of the user who created the feedback
+    * createdDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of when the feedback was created
+  * not included by default
+    * childCount: `<Integer>` - count of total feedback with this feedback as their parent
+    * nestedChildCount: `<Integer>` - count of all feedback nested under this feedback
+    * isTop: `<Boolean>` - indicates if the feedback is considered top feedback based on the rating
+    * lastInteractionDate: `<Long>` (`<String>`?) - numeric timestamp value (in UTC) of the last interaction related to the feedback (ex. updated, feedback added, rating changed, etc.)
+    * interactionCount: `<Integer>` - count of total interactions
+
 ## Receive Data
 Get data based on parameters set for URL.
 
