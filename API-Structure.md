@@ -111,44 +111,68 @@ Ctree
 **ListDataKey** - the key used determines which values can be used for each of the others listed (see the Parameters section below)
 * `cTree` - always required (may not be required for getting user data, if that becomes part of `/get` in the future), indicates cTree key when String or StringList value set
   * SortType: `id` (default), `alphabetical`, `popularity`, `featured`, `suggested`
-  * pageSize default: 10
+  * cTreePageSize value: Integer (default: 10)
   * ParentDataKey: N/A
   * SubDataKey: N/A
+  * GroupDataKey: N/A
+  * nestedDepth value: N/A
+  * nested ParentDataKey: N/A
 * `postType`
   * SortType: `id` (default), `alphabetical`, `index`
-  * pageSize default: 50
+  * postTypePageSize value: Integer (default: 50)
   * ParentDataKey: N/A
   * SubDataKey: N/A
+  * GroupDataKey: N/A
+  * nestedDepth value: N/A
+  * nested ParentDataKey: N/A
 * `segmentType`
   * SortType: `id` (default), `alphabetical`
-  * pageSize default: 50
+  * segmentTypePageSize value: Integer (default: 50)
   * ParentDataKey: N/A
   * SubDataKey: N/A
+  * GroupDataKey: N/A
+  * nestedDepth value: N/A
+  * nested ParentDataKey: N/A
 * `post`
   * SortType: `suggested` (default, not available when `for<ParentDataKey>` parameter specified), `rating` (default fallback if suggested not available)
-  * pageSize default: 20
+  * postPageSize value: Integer (default: 20), `top` (only valid if ParentDataKey set)
   * ParentDataKey: `Parent`, `Child` (optional)
   * SubDataKey: `description`, `segmentVariation`
+  * GroupDataKey: `postType` (optional - only valid if ListDataKey set to a SortType)
+  * nestedDepth value: Integer (default when not included: 1, default when included: 5)
+  * nested ParentDataKey: `Parent` (default), `Child` (if `ParentDataKey` set to `Child`)
 * `description`
   * SortType: `rating` (default)
-  * pageSize default: 3
+  * descriptionPageSize value: Integer (default: 3), `top` (only valid if ParentDataKey set)
   * ParentDataKey: `Post` (required if ListDataKey set to a SortType)
   * SubDataKey: `segmentVariation`
+  * GroupDataKey: N/A
+  * nestedDepth value: N/A
+  * nested ParentDataKey: N/A
 * `segmentVariation`
   * SortType: `rating` (default)
-  * pageSize default: 3
+  * segmentVariationPageSize value: Integer (default: 3), `top` (only valid if ParentDataKey set)
   * ParentDataKey: `Segment` (required if ListDataKey set to a SortType)
   * SubDataKey: N/A
+  * GroupDataKey: N/A
+  * nestedDepth value: N/A
+  * nested ParentDataKey: N/A
 * `feedback`
   * SortType: `rating` (default)
-  * pageSize default: 10
-  * ParentDataKey: `Description`, `Feedback` (requires either of these if ListDataKey set to a SortType)
+  * feedbackPageSize value: Integer (default: 10), `top` (only valid if ParentDataKey set)
+  * ParentDataKey: `Description`, `Feedback` (requires either of these if ListDataKey set to a SortType), `ChildFeedback`
   * SubDataKey: N/A
+  * GroupDataKey: N/A
+  * nestedDepth value: Integer (default when not included: 1, default when included: 5)
+  * nested ParentDataKey: `Feedback` (default), `ChildFeedback` (if `ParentDataKey` set to `ChildFeedback`)
 * `query` - search for posts
   * SortType: N/A
-  * pageSize default: 20
+  * queryPageSize value: Integer (default: 20)
   * ParentDataKey: `Parent` (optional, does not restrict results to parent, but items with matching parent are listed first)
   * SubDataKey: `description`, `segmentVariation`
+  * GroupDataKey: N/A
+  * nestedDepth value: Integer (default when not included: 1, default when included: 2)
+  * nested ParentDataKey: `Parent`
 
 ### Response Data
 Different types return different data, as described below.  In cases where the prefix of a data key matches the key for the container, the prefix is dropped (ex. `cTreeName` would just be `name` when it's returned as an item in the `cTree` data).  All data types always include `id`, so that won't be listed.  In some cases (ex. cTree) there may be entries included which are related to the request (ex. <ListDataKey>NextPageOffset), not the type data, which also won't be listed here.
@@ -237,20 +261,22 @@ GET
 
 ### Request
 **Parameters**
-* Session
-  * `token=<String>` - required if a session token was previously provided (eventually, most requests may require this)
 * Required - include one or more (cTree required)
   * `<ItemDataKey>=<true|false>` - default is true if parameter is included
   * `<ListDataKey>=<String|StringList|SortType>` - when parameter included, the default value is the default SortType for the ListDataKey, String values are expected to be a UUID (except for `query`, where it's a search term)
 * List Modifiers
-  * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, empty value looks for items with nothing set for entry of type ParentDataKey
-  * `pageSize=<Integer>` - default when not included depends on ListDataKey, only valid for query or when SortType used
+  * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, empty value looks for items with nothing set for entry of type ParentDataKey (ex. if `<ListDataKey>` is `post`, `forParent` or `forParent=` would list posts with no parent)
+  * `<ListDataKey|SubDataKey>PageSize=<Integer|top>` - default when not included depends on ListDataKey, only valid for query or when SortType used.  Default is 1 for subdata (ex. description variations for a post) when not included, subdata returned always uses default sort (can include parameters for each SubDataKey)  Depending on the ListDataKey, `top` may be specified to return all matching items classified as top rated.
   * `pageOffset=<String>` - default is none when empty or not included, only valid for query or when SortType used, and when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
+  * `nestedDepth=<Integer>` - the number of recursive calls (minus 1) made with resulting items as the value of `for<ParentDataKey>` before returning bundled result. If the number of items gets too large, the response may return with a reduced value for `nestedDepth`.  Default depends on ListDataKey. (values <= 0 invalid)
   * `postType=<String|StringList>` - only valid for post and query, restricts posts in list to those matching the specified type(s)
-* Item Subdata Modifiers
-  * `<SubDataKey>Count=<Integer>` - default is 1 when not included, subdata returned always uses default sort (can include parameters for each SubDataKey)
+  * `groupBy=<GroupDataKey>` - specify a valid GroupDataKey for the ListDataKey to use, only valid when query or SortType used
+  * `<ListDataKey|SubDataKey>Data=<String|StringList>` - specify key(s) of which data to include for ListDataKey and/or SubDataKey items (default data specified in [Response Data Documentation](#response-data), include an empty item in the value list to include all default data)
+  * `exclude<ListDataKey|SubDataKey>=<String|StringList>` - IDs of items to exclude getting the data for, because the data is already known.  The item is still included to indicate relationships, but only the ID of the item is contained in the Object data.
 
 ### Response
+To avoid duplicate data, the full data is only included for the first occurrence of an item, and all other occurrences only include the ID in the data Object.
+
 ```
 {
   "request": { // not sure if it's worth including this, but could be useful, especially if a default value ends up being used by the server
@@ -259,8 +285,15 @@ GET
     <ListDataKey>: <String>,
     "for<ParentDataKey>": <String>,
     "<ListDataKey>PageSize": <Integer>,
-    "<ListDataKey>PageOffset": <String>,
-    "<ListDataKey><SubDataKey>Count": <Integer>
+    "pageOffset": <String>,
+    "<SubDataKey>PageSize": <Integer>,
+    "nestedDepth"=<Integer>,
+    "postType"=<StringList>,
+    "groupBy"=<GroupDataKey>,
+    "<ListDataKey>Data"=<StringList>,
+    "<SubDataKey>Data"=<StringList>,
+    "exclude<ListDataKey>"=<StringList>,
+    "exclude<SubDataKey>"=<StringList>
   },
   "cTree": [
     {
@@ -271,7 +304,8 @@ GET
           "id": <String>,
           <SubDataKey>: [
             {}
-          ]
+          ],
+          "<SubDataKey>NextPageOffset": <String>
         }
       ],
       "<ListDataKey>NextPageOffset": <String>
@@ -280,7 +314,15 @@ GET
           <ListDataKey>: [
             {}
           ],
-          "<ListDataKey>NextPageOffset": <String>
+          "<ListDataKey>NextPageOffset": <String>,
+          "for<GroupDataKey>": {
+            <String>: { // this string is the ID of the group data
+              <ListDataKey>: [
+                {}
+              ],
+              "<ListDataKey>NextPageOffset": <String>
+            }
+          }
         }
       }
     }
@@ -306,36 +348,52 @@ GET
 * `/get?cTree=ABC123&feedback=rating` - **NOT** valid because feedback requires setting a ParentDataKey
 * `/get?cTree=ABC123&feedback=rating&forDescription=DEF789` - returns up to 20 of the highest rated feedback for the description with the ID `DEF789`
 
-**Combining Request**: this combines the requests to get the `cTreeName`, list of all post types, and list of all segment types
-* `/get?cTree=ABC123&cTreeName=true&postType=id&segmentType=id`
+**Combining Request**: this combines the requests to get the `name`, list of all post types, and list of all segment types for the cTree with ID `ABC123`
+* `/get?cTree=ABC123&cTreeData=name&postType=id&segmentType=id`
 
-**Request Variations**: since true is the default for `cTreeName` and `id` is the default sort type, it can be excluded, and if the server supports it we could even remove "="
-* `/get?cTree=ABC123&cTreeName=true`
-  * `/get?cTree=ABC123&cTreeName=`
-  * `/get?cTree=ABC123&cTreeName`
+**Request Variations**: since `id` is the default sort type, it can be excluded, and if the server supports it we could even remove "="
 * `/get?cTree=ABC123&segmentType=id`
   * `/get?cTree=ABC123&segmentType=`
   * `/get?cTree=ABC123&segmentType`
 
-**Paged Data**: the `pageSize` and `pageOffset` can be specified to adjust the items returned from list requests
-*  `/get?cTree=featured&pageSize=3&cTreeName&cTreeIcon` - get name and icon for first 3 featured cTrees
-*  `/get?cTree=ABC123&post=rating&pageSize=10&pageOffset=FED987` - get next 10 posts, sorted by rating, starting from the offset identified by the value `FED987`
-*  `/get?cTree=ABC123&segmentVariation&forSegment=DEF789&pageSize=5&pageOffset=EDC876` - get next 8 segment variations for segment with ID `DEF789`, with default sorting, starting from the offset identified by the value `EDC876`
-*  `/get?cTree=ABC123&query=text%20to%20search%20for&pageSize=10` - get the first 10 posts matching the query `text to search for`
+**Paged Data**: the `<ListDataKey>PageSize` and `pageOffset` can be specified to adjust the items returned from list requests
+* `/get?cTree=featured&cTreePageSize=3&cTreeData=name,icon` - get name and icon for first 3 featured cTrees
+* `/get?cTree=ABC123&post=rating&postPageSize=10&pageOffset=FED987` - get next 10 posts, sorted by rating, starting from the offset identified by the value `FED987`
+* `/get?cTree=ABC123&segmentVariation&forSegment=DEF789&segmentVariationPageSize=5&pageOffset=EDC876` - get next 8 segment variations for segment with ID `DEF789`, with default sorting, starting from the offset identified by the value `EDC876`
+* `/get?cTree=ABC123&query=text%20to%20search%20for&queryPageSize=10` - get the first 10 posts matching the query `text to search for`
 
 **Post Filters**: lists of posts can be filtered by type and/or having a specific parent or child
-*  `/get?cTree=ABC123&post&postType=FDB369` - get a list of posts who's type has ID `FDB369`
-*  `/get?cTree=ABC123&post&postType=FDB369,DBF258` - get a list of posts who's type has either ID `FDB369` or ID `DBF258`
-*  `/get?cTree=ABC123&post&forParent=ACE765` - get a list of posts who are children of the post (have the parent) with ID `ACE765`
-*  `/get?cTree=ABC123&post&forChild=ECA567,ACE765` - get a list of posts who are parents of the posts (have the child) with ID `ECA567` or `ACE765` (each list of posts and next page offset are returned in different objects in the response, under the key `forChild` and their respective child post ID)
-*  `/get?cTree=ABC123&post&forParent=ACE765&postType=FDB369` - get a list of posts who are children of the post (have the parent) with ID `ACE765` and who's type has ID `FDB369`
+* `/get?cTree=ABC123&post&postType=FDB369` - get a list of posts who's type has ID `FDB369`
+* `/get?cTree=ABC123&post&postType=FDB369,DBF258` - get a list of posts who's type has either ID `FDB369` or ID `DBF258`
+* `/get?cTree=ABC123&post&forParent=ACE765` - get a list of posts who are children of the post (have the parent) with ID `ACE765`
+* `/get?cTree=ABC123&post&forChild=ECA567,ACE765` - get a list of posts who are parents of the posts (have the child) with ID `ECA567` or `ACE765` (each list of posts and next page offset are returned in different objects in the response, under the key `forChild` and their respective child post ID)
+* `/get?cTree=ABC123&post&forParent=ACE765&postType=FDB369` - get a list of posts who are children of the post (have the parent) with ID `ACE765` and who's type has ID `FDB369`
 
 **Sub-data Size**: the maximum number of items included in lists within returned data can be modified
-*  `/get?cTree=ABC123&post&descriptionCount=3&segmentVariationCount=5` - get list of posts, who each have up to 3 descriptions, with each segment having up to 5 variations
-*  `/get?cTree=ABC123&post&descriptionCount=0` - get list of posts, who each have 0 descriptions (default) (they can be loaded later by the post ID)
-*  `/get?cTree=ABC123&description&forPost=DEF537&segmentVariationCount=3` - get list of descriptions for post with ID `DEF537`, each with up to 3 segment variations
+* `/get?cTree=ABC123&post&descriptionCount=3&segmentVariationCount=5` - get list of posts, who each have up to 3 descriptions, with each segment having up to 5 variations
+* `/get?cTree=ABC123&post&descriptionCount=0` - get list of posts, who each have 0 descriptions (default) (they can be loaded later by the post ID)
+* `/get?cTree=ABC123&description&forPost=DEF537&segmentVariationCount=3` - get list of descriptions for post with ID `DEF537`, each with up to 3 segment variations
 
-**Response**: example for `/get?cTree=ABC123&cTreeName&postType&segmentType`
+**Requesting Specific Data**: changing which data is returned for items
+* `/get?cTree=ABC123&post&postData=isTop,` - add `isTop` to data returned for all posts returned in search list (added because an empty key is implied after the `,`, indicating including the default data)
+* `/get?cTree=ABC123&post&postData=isTop` - just return `id` (always included) and `isTop` data for all posts returned in search list (no `,`, so no empty key, thus no default data included)
+* `/get?cTree=ABC123&post&descriptionData=rating` - just include the `id` (always included) and `rating` (no `segements`) in description data loaded for each posts returned in search list
+* `/get?cTree=ABC123&feedback=490ABD&feedbackData=nestedChildCount` - get the `nestedChildCount` (count of all feedback and sub-feedback) for the feedback with ID `490ABD`
+
+**Nested Child Request**: get a tree containing the children from a specific starting item
+* `/get?cTree=ABC123&post&forParent&nestedDepth` - gets the posts at the start of the cTree, with the default nesting depth
+* `/get?cTree=ABC123&post&forParent=DEF537&postPageSize=top&groupBy=postType&nestedDepth` - gets the top rated posts nested under the post with ID `DEF537`, grouped by `postType`
+* `/get?cTree=ABC123&post&forParent=DEF537&postPageSize=top&nestedDepth=20` - gets the top rated posts nested under the post with ID `DEF537`, up to 20 layers deep (the server may reduce the depth to limit the number of items returned, which can be checked in the response value `request.nestedDepth`)
+* `/get?cTree=ABC123&query=text%20to%20search%20for&queryPageSize=10&nestedDepth` - get the first 10 posts matching the query `text to search for`, and their direct decedents
+* `/get?cTree=ABC123&feedback&forDescription=CAD943&feedbackPageSize=top&nestedDepth` - get the top feedback nested for the description with ID `CAD943`
+* `/get?cTree=ABC123&post&forParent=DEF537&nestedDepth&excludePost=ECA567,ACE765` - gets the posts nested under the post with ID `DEF537`, excluding the data for the posts with ID `ECA567` or `ACE765` (if found, their IDs will still be returned, but no data, usually because the data was already loaded)
+
+**Nested Parent Request**: get a tree containing the parent, grandparents, etc. of a specific item
+* `/get?cTree=ABC123&post&forChild=DEF537&nestedDepth` - get the nested ancestor posts of the post with ID `DEF537`
+* `/get?cTree=ABC123&post&forChild=DEF537&nestedDepth=20` - get the nested ancestor posts, up to 20 layers deep, of the post with ID `DEF537`
+* `/get?cTree=ABC123&feedback&forChildFeedback=490ABD&nestedDepth` - get the nested ancestor feedback of the feedback with ID `490ABD`
+
+**Response**: example for `/get?cTree=ABC123&cTreeName&postType&segmentType` - TODO: may want to update to `/get?cTree=ABC123&cTreeData=name&postType&segmentType`
 ```
 {
   "request": {
