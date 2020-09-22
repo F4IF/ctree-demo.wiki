@@ -267,7 +267,7 @@ GET
 * List Modifiers
   * `for<ParentDataKey>=<String|StringList>` - required for data tied to a parent, empty value looks for items with nothing set for entry of type ParentDataKey (ex. if `<ListDataKey>` is `post`, `forParent` or `forParent=` would list posts with no parent)
   * `<ListDataKey|SubDataKey>PageSize=<Integer|top>` - default when not included depends on ListDataKey, only valid for query or when SortType used.  Default is 1 for subdata (ex. description variations for a post) when not included, subdata returned always uses default sort (can include parameters for each SubDataKey)  Depending on the ListDataKey, `top` may be specified to return all matching items classified as top rated.
-  * `pageOffset=<String>` - default is none when empty or not included, only valid for query or when SortType used, and when there's exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
+  * `pageOffset=<String>` - default is none when empty or not included, only valid when there's exactly 1 query or SortType type specified for any `<ParentDataKey>` value (including as a default value) and exactly 0 or 1 `for<ParentDataKey>` value (not 2 or more)
   * `nestedDepth=<Integer>` - the number of recursive calls (minus 1) made with resulting items as the value of `for<ParentDataKey>` before returning bundled result. If the number of items gets too large, the response may return with a reduced value for `nestedDepth`.  Default depends on ListDataKey. (values <= 0 invalid)
   * `postType=<String|StringList>` - only valid for post and query, restricts posts in list to those matching the specified type(s)
   * `groupBy=<GroupDataKey>` - specify a valid GroupDataKey for the ListDataKey to use, only valid when query or SortType used
